@@ -1,5 +1,5 @@
 {
-  "name": "finance-management",
+  "name": "finance-ledger",
   "private": true,
   "scripts": {
     "build": "turbo run build",

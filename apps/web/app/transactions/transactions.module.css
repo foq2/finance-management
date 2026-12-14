@@ -1,0 +1,344 @@
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.accountSelect {
+  height: 36px;
+  min-width: 220px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.accountSelect:focus {
+  background: var(--bg-surface);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-ring);
+}
+
+.refBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.entryFlow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 210px;
+}
+
+.entryLinePreview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.sideTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.sideDebit {
+  background: var(--type-asset-bg);
+  color: var(--type-asset-fg);
+  border: 1px solid var(--type-asset-border);
+}
+
+.sideCredit {
+  background: var(--type-liability-bg);
+  color: var(--type-liability-fg);
+  border: 1px solid var(--type-liability-border);
+}
+
+.entryAccountName {
+  max-width: 170px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moreEntriesNote {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Wide transaction modal */
+.modalWide {
+  max-width: 740px;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: 165px 1fr 160px;
+  gap: 12px;
+}
+
+.entriesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entriesHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.entriesList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entryRowCard {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.4fr) 128px 124px minmax(110px, 1fr) 34px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.compactInput,
+.compactSelect {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.compactInput:focus,
+.compactSelect:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-ring);
+}
+
+.sideToggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  height: 36px;
+}
+
+.sideToggleBtn {
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.sideToggleDebitActive {
+  background: var(--type-asset-bg);
+  color: var(--type-asset-fg);
+}
+
+.sideToggleCreditActive {
+  background: var(--type-liability-bg);
+  color: var(--type-liability-fg);
+}
+
+.balanceSummaryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+}
+
+.balanceSummaryOk {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+.balanceSummaryError {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+}
+
+.balanceTotals {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.balanceTotalItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.balanceTotalLabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.balanceTotalValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.balanceStatusGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.balanceStatusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.balanceStatusPillOk {
+  color: var(--type-asset-fg);
+  background: #ffffff;
+  border: 1px solid var(--success-border);
+}
+
+.balanceStatusPillErr {
+  color: var(--danger);
+  background: #ffffff;
+  border: 1px solid var(--danger-border);
+}
+
+.autoBalanceBtn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.autoBalanceBtn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+/* Drawer journal table */
+.drawerWide {
+  max-width: 520px;
+}
+
+.journalTable {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  font-size: 12.5px;
+}
+
+.journalTable th {
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: var(--bg-surface-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+.journalTable td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.journalTable tfoot td {
+  background: var(--bg-surface-subtle);
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.journalNumCol {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.journalNote {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+@media (max-width: 720px) {
+  .metaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .entryRowCard {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .entryRowCard > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .entryRowCard > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
+}
