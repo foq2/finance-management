@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { accountApi, ApiClientError, transactionApi } from "../../lib/api";
 import { formatDate, formatMoney, shortenId } from "../../lib/format";
+import { btnIcon, btnIconDanger, btnPrimary, btnSecondary } from "../../lib/ui";
 import {
   ACCOUNT_TYPE_META,
   type Account,
@@ -30,8 +31,6 @@ import {
   SearchIcon,
   TrashIcon,
 } from "../../components/icons";
-import sharedStyles from "../accounts/accounts.module.css";
-import styles from "./transactions.module.css";
 
 interface ToastItem {
   id: number;
@@ -293,8 +292,7 @@ export default function TransactionsPage() {
       mobileAction={
         <button
           type="button"
-          className={sharedStyles.primaryBtn}
-          style={{ height: 34, padding: "0 11px", fontSize: 12.5 }}
+          className={`${btnPrimary} !h-[34px] !px-[11px] !text-[12.5px]`}
           onClick={() => {
             setEditingTx(null);
             setFormOpen(true);
@@ -305,19 +303,21 @@ export default function TransactionsPage() {
         </button>
       }
     >
-      <header className={sharedStyles.pageHeader}>
+      <header className="mb-6 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-start">
         <div>
-          <h1 className={sharedStyles.pageTitle}>Transactions</h1>
-          <p className={sharedStyles.pageSubtitle}>
+          <h1 className="mb-1 text-2xl font-semibold tracking-[-0.025em] text-ink-primary">
+            Transactions
+          </h1>
+          <p className="text-[13.5px] text-ink-muted">
             Double-entry general ledger journal. Every posted transaction
             balances total debits to total credits.
           </p>
         </div>
 
-        <div className={sharedStyles.headerActions}>
+        <div className="flex shrink-0 items-center justify-start gap-2.5">
           <button
             type="button"
-            className={sharedStyles.secondaryBtn}
+            className={btnSecondary}
             onClick={() => void loadTransactions()}
             disabled={loading}
           >
@@ -326,7 +326,7 @@ export default function TransactionsPage() {
           </button>
           <button
             type="button"
-            className={sharedStyles.primaryBtn}
+            className={btnPrimary}
             onClick={() => {
               setEditingTx(null);
               setFormOpen(true);
@@ -340,56 +340,64 @@ export default function TransactionsPage() {
 
       {/* Summary KPI Row */}
       <section
-        className={sharedStyles.kpiGrid}
+        className="mb-[22px] grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
         aria-label="Transaction summary"
       >
-        <div className={sharedStyles.kpiCard}>
-          <div className={sharedStyles.kpiLabel}>Total Transactions</div>
-          <div className={`${sharedStyles.kpiValue} mono`}>{metrics.total}</div>
-          <div className={sharedStyles.kpiHint}>
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Total Transactions
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-ink-primary">
+            {metrics.total}
+          </div>
+          <div className="text-[11.5px] text-ink-muted">
             Scope: {metrics.selectedAccount}
           </div>
         </div>
 
-        <div className={sharedStyles.kpiCard}>
-          <div className={sharedStyles.kpiLabel}>Journal Volume (Page)</div>
-          <div className={`${sharedStyles.kpiValue} mono`}>
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Journal Volume (Page)
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-ink-primary">
             {formatMoney(metrics.loadedVolume)}
           </div>
-          <div className={sharedStyles.kpiHint}>
+          <div className="text-[11.5px] text-ink-muted">
             Sum of balanced debit sides
           </div>
         </div>
 
-        <div className={sharedStyles.kpiCard}>
-          <div className={sharedStyles.kpiLabel}>Entry Lines (Page)</div>
-          <div className={`${sharedStyles.kpiValue} mono`}>
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Entry Lines (Page)
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-ink-primary">
             {metrics.totalLines}
           </div>
-          <div className={sharedStyles.kpiHint}>
+          <div className="text-[11.5px] text-ink-muted">
             Debit &amp; credit ledger legs
           </div>
         </div>
 
-        <div className={sharedStyles.kpiCard}>
-          <div className={sharedStyles.kpiLabel}>Ledger Integrity</div>
-          <div
-            className={`${sharedStyles.kpiValue} ${sharedStyles.kpiValuePositive}`}
-          >
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Ledger Integrity
+          </div>
+          <div className="mb-1 text-[22px] font-semibold tracking-[-0.025em] text-[var(--type-asset-fg)]">
             Balanced
           </div>
-          <div className={sharedStyles.kpiHint}>
+          <div className="text-[11.5px] text-ink-muted">
             Debits equal credits on all entries
           </div>
         </div>
       </section>
 
       {/* Transactions Table Card */}
-      <section className={sharedStyles.card}>
-        <div className={sharedStyles.toolbar}>
-          <div className={styles.filterRow}>
+      <section className="overflow-hidden rounded-[14px] border border-border-subtle bg-surface shadow-[var(--shadow-xs)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-[18px] py-3.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <select
-              className={styles.accountSelect}
+              className="h-9 min-w-[220px] rounded-[10px] border border-border-subtle bg-surface-subtle px-3 text-[13px] text-ink-primary outline-none transition-[background-color,border-color,box-shadow] focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--accent-primary-ring)]"
               value={accountFilter}
               onChange={(e) => {
                 setAccountFilter(e.target.value);
@@ -408,8 +416,7 @@ export default function TransactionsPage() {
             {accountFilter && (
               <button
                 type="button"
-                className={sharedStyles.secondaryBtn}
-                style={{ height: 34, fontSize: 12.5, padding: "0 10px" }}
+                className={`${btnSecondary} !h-[34px] !px-2.5 !text-[12.5px]`}
                 onClick={() => {
                   setAccountFilter("");
                   setPage(1);
@@ -420,11 +427,14 @@ export default function TransactionsPage() {
             )}
           </div>
 
-          <div className={sharedStyles.searchWrap}>
-            <SearchIcon size={15} className={sharedStyles.searchIcon} />
+          <div className="relative w-full max-w-full md:w-[260px]">
+            <SearchIcon
+              size={15}
+              className="pointer-events-none absolute left-[11px] top-1/2 -translate-y-1/2 text-ink-muted"
+            />
             <input
               type="search"
-              className={sharedStyles.searchInput}
+              className="h-9 w-full rounded-[10px] border border-border-subtle bg-surface-subtle pl-[34px] pr-3 text-[13px] outline-none transition-[background-color,border-color,box-shadow] focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--accent-primary-ring)]"
               placeholder="Search description, ref, account…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -434,15 +444,17 @@ export default function TransactionsPage() {
         </div>
 
         {error && (
-          <div className={sharedStyles.errorBox} role="alert">
-            <div className={sharedStyles.errorBoxLeft}>
+          <div
+            className="mx-[18px] my-4 flex items-center justify-between gap-3 rounded-[10px] border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] text-danger"
+            role="alert"
+          >
+            <div className="flex items-center gap-[9px]">
               <AlertCircleIcon size={16} />
               <span>{error}</span>
             </div>
             <button
               type="button"
-              className={sharedStyles.secondaryBtn}
-              style={{ height: 30, fontSize: 12 }}
+              className={`${btnSecondary} !h-[30px] !text-xs`}
               onClick={() => void loadTransactions()}
             >
               Retry
@@ -450,74 +462,63 @@ export default function TransactionsPage() {
           </div>
         )}
 
-        <div className={sharedStyles.tableScroll}>
+        <div className="w-full overflow-x-auto">
           {loading ? (
-            <table className={sharedStyles.table}>
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Description</th>
-                  <th>Journal Entries</th>
-                  <th className={sharedStyles.alignRight}>Amount</th>
-                  <th className={sharedStyles.alignRight}>Actions</th>
+                <tr className="border-b border-border-subtle bg-surface-subtle text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Date
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Description
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Journal Entries
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Amount
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border-subtle">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <tr key={idx}>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 14, width: 88 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-3.5 w-[88px]" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 15, width: 200, marginBottom: 6 }}
-                      />
-                      <div
-                        className="skeleton"
-                        style={{ height: 16, width: 84 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton mb-1.5 h-[15px] w-[200px]" />
+                      <div className="skeleton h-4 w-[84px]" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 14, width: 190, marginBottom: 5 }}
-                      />
-                      <div
-                        className="skeleton"
-                        style={{ height: 14, width: 170 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton mb-[5px] h-3.5 w-[190px]" />
+                      <div className="skeleton h-3.5 w-[170px]" />
                     </td>
-                    <td className={sharedStyles.alignRight}>
-                      <div
-                        className="skeleton"
-                        style={{ height: 15, width: 86, marginLeft: "auto" }}
-                      />
+                    <td className="px-[18px] py-3.5 text-right align-middle">
+                      <div className="skeleton ml-auto h-[15px] w-[86px]" />
                     </td>
-                    <td className={sharedStyles.alignRight}>
-                      <div
-                        className="skeleton"
-                        style={{ height: 24, width: 86, marginLeft: "auto" }}
-                      />
+                    <td className="px-[18px] py-3.5 text-right align-middle">
+                      <div className="skeleton ml-auto h-6 w-[86px]" />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : filteredTransactions.length === 0 ? (
-            <div className={sharedStyles.emptyState}>
-              <div className={sharedStyles.emptyIcon}>
+            <div className="flex flex-col items-center gap-2.5 px-6 py-14 text-center">
+              <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-[14px] border border-border-subtle bg-surface-subtle text-ink-muted">
                 <ReceiptIcon size={22} />
               </div>
-              <h3 className={sharedStyles.emptyTitle}>
+              <h3 className="text-[15px] font-semibold text-ink-primary">
                 {searchQuery || accountFilter
                   ? "No matching transactions"
                   : "No transactions posted yet"}
               </h3>
-              <p className={sharedStyles.emptyDesc}>
+              <p className="mb-2 max-w-[360px] text-[13.5px] leading-normal text-ink-muted">
                 {searchQuery || accountFilter
                   ? "Try clearing your search or switching the selected account filter."
                   : "Record your first double-entry transaction to start updating account balances."}
@@ -525,7 +526,7 @@ export default function TransactionsPage() {
               {searchQuery || accountFilter ? (
                 <button
                   type="button"
-                  className={sharedStyles.secondaryBtn}
+                  className={btnSecondary}
                   onClick={() => {
                     setSearchQuery("");
                     setAccountFilter("");
@@ -537,7 +538,7 @@ export default function TransactionsPage() {
               ) : (
                 <button
                   type="button"
-                  className={sharedStyles.primaryBtn}
+                  className={btnPrimary}
                   onClick={() => {
                     setEditingTx(null);
                     setFormOpen(true);
@@ -549,17 +550,27 @@ export default function TransactionsPage() {
               )}
             </div>
           ) : (
-            <table className={sharedStyles.table}>
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Description</th>
-                  <th>Journal Entries</th>
-                  <th className={sharedStyles.alignRight}>Amount</th>
-                  <th className={sharedStyles.alignRight}>Actions</th>
+                <tr className="border-b border-border-subtle bg-surface-subtle text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Date
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Description
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Journal Entries
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Amount
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border-subtle">
                 {filteredTransactions.map((tx) => {
                   const detail = detailsById[tx.id];
                   const isDetailLoading = loadingDetails[tx.id];
@@ -568,62 +579,52 @@ export default function TransactionsPage() {
                   return (
                     <tr
                       key={tx.id}
-                      className={sharedStyles.tableRow}
+                      className="cursor-pointer transition-colors hover:bg-surface-subtle"
                       onClick={() => setInspectingTxId(tx.id)}
                     >
-                      <td className={`${sharedStyles.dateCell} tabular`}>
+                      <td className="tabular whitespace-nowrap px-[18px] py-3.5 align-middle text-[12.5px] text-ink-muted">
                         {formatDate(tx.date)}
                       </td>
 
-                      <td className={sharedStyles.accountCell}>
-                        <div className={sharedStyles.accountName}>
+                      <td className="min-w-[200px] px-[18px] py-3.5 align-middle">
+                        <div className="mb-0.5 text-[13.5px] font-semibold text-ink-primary">
                           {tx.description}
                         </div>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 6,
-                            marginTop: 4,
-                          }}
-                        >
+                        <div className="mt-1 flex items-center gap-1.5">
                           {tx.reference ? (
-                            <span className={`${styles.refBadge} mono`}>
+                            <span className="mono inline-flex items-center rounded-[6px] border border-border-subtle bg-surface-subtle px-[7px] py-0.5 text-[11px] font-medium text-ink-secondary">
                               {tx.reference}
                             </span>
                           ) : (
-                            <span className={sharedStyles.dateCell}>
+                            <span className="whitespace-nowrap text-[12.5px] text-ink-muted">
                               No reference
                             </span>
                           )}
                         </div>
                       </td>
 
-                      <td>
+                      <td className="px-[18px] py-3.5 align-middle">
                         {isDetailLoading && !detail ? (
-                          <div
-                            className="skeleton"
-                            style={{ height: 16, width: 170 }}
-                          />
+                          <div className="skeleton h-4 w-[170px]" />
                         ) : detail && detail.entries.length > 0 ? (
-                          <div className={styles.entryFlow}>
+                          <div className="flex min-w-[210px] flex-col gap-1">
                             {detail.entries.slice(0, 2).map((entry) => {
                               const acc = accountsById.get(entry.accountId);
                               return (
                                 <div
                                   key={entry.id}
-                                  className={styles.entryLinePreview}
+                                  className="flex items-center gap-1.5 text-xs text-ink-secondary"
                                 >
                                   <span
-                                    className={`${styles.sideTag} ${
+                                    className={`inline-flex h-[18px] w-6 shrink-0 items-center justify-center rounded-[4px] border text-[10px] font-bold tracking-[0.03em] ${
                                       entry.type === "debit"
-                                        ? styles.sideDebit
-                                        : styles.sideCredit
+                                        ? "border-[var(--type-asset-border)] bg-[var(--type-asset-bg)] text-[var(--type-asset-fg)]"
+                                        : "border-[var(--type-liability-border)] bg-[var(--type-liability-bg)] text-[var(--type-liability-fg)]"
                                     }`}
                                   >
                                     {entry.type === "debit" ? "DR" : "CR"}
                                   </span>
-                                  <span className={styles.entryAccountName}>
+                                  <span className="max-w-[170px] truncate">
                                     {acc
                                       ? acc.name
                                       : shortenId(entry.accountId)}
@@ -635,51 +636,46 @@ export default function TransactionsPage() {
                               );
                             })}
                             {detail.entries.length > 2 && (
-                              <span className={styles.moreEntriesNote}>
+                              <span className="text-[11px] text-ink-muted">
                                 +{detail.entries.length - 2} more entry line
                                 {detail.entries.length - 2 === 1 ? "" : "s"}
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span className={sharedStyles.dateCell}>
+                          <span className="whitespace-nowrap text-[12.5px] text-ink-muted">
                             Click to inspect
                           </span>
                         )}
                       </td>
 
-                      <td className={sharedStyles.alignRight}>
+                      <td className="px-[18px] py-3.5 text-right align-middle">
                         {isDetailLoading && !detail ? (
-                          <div
-                            className="skeleton"
-                            style={{
-                              height: 15,
-                              width: 80,
-                              marginLeft: "auto",
-                            }}
-                          />
+                          <div className="skeleton ml-auto h-[15px] w-20" />
                         ) : detail ? (
                           <>
-                            <div className={`${sharedStyles.balanceValue} mono`}>
+                            <div className="mono whitespace-nowrap text-[13.5px] font-semibold text-ink-primary">
                               {formatMoney(amount)}
                             </div>
-                            <div className={sharedStyles.balanceSub}>
+                            <div className="mt-0.5 whitespace-nowrap text-[11px] text-ink-muted">
                               {detail.entries.length} lines
                             </div>
                           </>
                         ) : (
-                          <span className={sharedStyles.dateCell}>—</span>
+                          <span className="whitespace-nowrap text-[12.5px] text-ink-muted">
+                            —
+                          </span>
                         )}
                       </td>
 
                       <td
-                        className={sharedStyles.alignRight}
+                        className="px-[18px] py-3.5 text-right align-middle"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className={sharedStyles.rowActions}>
+                        <div className="inline-flex items-center justify-end gap-1">
                           <button
                             type="button"
-                            className={sharedStyles.iconBtn}
+                            className={btnIcon}
                             title="Inspect journal entries"
                             aria-label={`Inspect ${tx.description}`}
                             onClick={() => setInspectingTxId(tx.id)}
@@ -688,7 +684,7 @@ export default function TransactionsPage() {
                           </button>
                           <button
                             type="button"
-                            className={sharedStyles.iconBtn}
+                            className={btnIcon}
                             title="Edit transaction"
                             aria-label={`Edit ${tx.description}`}
                             onClick={() => void handleOpenEdit(tx)}
@@ -697,7 +693,7 @@ export default function TransactionsPage() {
                           </button>
                           <button
                             type="button"
-                            className={`${sharedStyles.iconBtn} ${sharedStyles.iconBtnDanger}`}
+                            className={btnIconDanger}
                             title="Delete transaction"
                             aria-label={`Delete ${tx.description}`}
                             onClick={() => setDeletingTx(tx)}
@@ -715,7 +711,7 @@ export default function TransactionsPage() {
         </div>
 
         {/* Pagination Footer */}
-        <div className={sharedStyles.paginationBar}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-surface-subtle px-[18px] py-[13px] text-[12.5px] text-ink-muted">
           <span className="tabular">
             Showing{" "}
             <strong>
@@ -724,13 +720,11 @@ export default function TransactionsPage() {
             of <strong>{pagination.total}</strong> transactions
           </span>
 
-          <div className={sharedStyles.paginationControls}>
-            <label
-              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-            >
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-1.5">
               <span>Rows</span>
               <select
-                className={sharedStyles.pageSizeSelect}
+                className="h-[30px] rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] text-ink-primary"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
@@ -747,10 +741,10 @@ export default function TransactionsPage() {
               Page {pagination.page} of {Math.max(1, pagination.totalPages)}
             </span>
 
-            <div className={sharedStyles.pageBtnGroup}>
+            <div className="inline-flex items-center gap-1">
               <button
                 type="button"
-                className={sharedStyles.pageBtn}
+                className="inline-flex h-[30px] min-w-[30px] items-center justify-center gap-1 rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] font-medium text-ink-secondary hover:not-disabled:bg-surface-hover hover:not-disabled:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={pagination.page <= 1 || loading}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
@@ -759,7 +753,7 @@ export default function TransactionsPage() {
               </button>
               <button
                 type="button"
-                className={sharedStyles.pageBtn}
+                className="inline-flex h-[30px] min-w-[30px] items-center justify-center gap-1 rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] font-medium text-ink-secondary hover:not-disabled:bg-surface-hover hover:not-disabled:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={pagination.page >= pagination.totalPages || loading}
                 onClick={() => setPage((p) => p + 1)}
                 aria-label="Next page"
@@ -802,15 +796,15 @@ export default function TransactionsPage() {
 
       {toasts.length > 0 && (
         <div
-          className={sharedStyles.toastStack}
+          className="fixed bottom-5 right-5 z-80 flex max-w-[340px] flex-col gap-2"
           role="status"
           aria-live="polite"
         >
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className={`${sharedStyles.toast} ${
-                toast.tone === "error" ? sharedStyles.toastError : ""
+              className={`flex animate-slide-up items-center gap-[9px] rounded-[10px] px-3.5 py-[11px] text-[13px] font-medium text-white shadow-[var(--shadow-md)] ${
+                toast.tone === "error" ? "bg-danger" : "bg-dark"
               }`}
             >
               {toast.tone === "error" ? (

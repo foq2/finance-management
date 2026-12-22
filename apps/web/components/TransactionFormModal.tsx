@@ -12,14 +12,19 @@ import {
 import { ApiClientError } from "../lib/api";
 import { formatMoney } from "../lib/format";
 import {
+  btnIcon,
+  btnIconDanger,
+  btnPrimary,
+  btnSecondary,
+  formInput,
+} from "../lib/ui";
+import {
   AlertCircleIcon,
   CheckIcon,
   CloseIcon,
   PlusIcon,
   TrashIcon,
 } from "./icons";
-import sharedStyles from "../app/accounts/accounts.module.css";
-import txStyles from "../app/transactions/transactions.module.css";
 
 interface DraftEntry {
   key: string;
@@ -54,6 +59,9 @@ function toDateInputValue(iso?: string): string {
 function makeDraftKey(): string {
   return `line-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 }
+
+const compactFieldClass =
+  "h-9 w-full rounded-[6px] border border-border-default bg-surface px-2.5 text-[13px] text-ink-primary outline-none transition-[border-color,box-shadow] focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-primary-ring)]";
 
 export function TransactionFormModal({
   open,
@@ -294,7 +302,7 @@ export function TransactionFormModal({
 
   return (
     <div
-      className={sharedStyles.overlay}
+      className="fixed inset-0 z-60 flex animate-fade-in items-center justify-center bg-slate-900/48 p-5 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="tx-modal-title"
@@ -302,19 +310,22 @@ export function TransactionFormModal({
         if (e.target === e.currentTarget && !submitting) onClose();
       }}
     >
-      <div className={`${sharedStyles.modal} ${txStyles.modalWide}`}>
-        <div className={sharedStyles.modalHeader}>
+      <div className="max-h-[90vh] w-full max-w-[740px] animate-slide-up overflow-y-auto rounded-[18px] border border-border-subtle bg-surface shadow-[var(--shadow-lg)]">
+        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-[22px] pb-4 pt-5">
           <div>
-            <h2 id="tx-modal-title" className={sharedStyles.modalTitle}>
+            <h2
+              id="tx-modal-title"
+              className="text-[17px] font-semibold tracking-[-0.02em] text-ink-primary"
+            >
               {isEditing ? "Edit Journal Transaction" : "Record Transaction"}
             </h2>
-            <p className={sharedStyles.modalSubtitle}>
+            <p className="mt-[3px] text-[13px] text-ink-muted">
               Post balanced debit and credit entries across your accounts.
             </p>
           </div>
           <button
             type="button"
-            className={sharedStyles.iconBtn}
+            className={btnIcon}
             onClick={onClose}
             disabled={submitting}
             aria-label="Close modal"
@@ -324,45 +335,50 @@ export function TransactionFormModal({
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className={sharedStyles.modalBody}>
+          <div className="flex flex-col gap-4 px-[22px] py-5">
             {error && (
               <div
-                className={sharedStyles.errorBox}
-                style={{ margin: 0 }}
+                className="flex items-center justify-between gap-3 rounded-[10px] border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] text-danger"
                 role="alert"
               >
-                <div className={sharedStyles.errorBoxLeft}>
+                <div className="flex items-center gap-[9px]">
                   <AlertCircleIcon size={16} />
                   <span>{error}</span>
                 </div>
               </div>
             )}
 
-            <div className={txStyles.metaGrid}>
-              <div className={sharedStyles.formField}>
-                <label className={sharedStyles.formLabel} htmlFor="tx-date">
-                  Date<span className={sharedStyles.requiredMark}>*</span>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-[165px_1fr_160px]">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  className="text-[13px] font-medium text-ink-primary"
+                  htmlFor="tx-date"
+                >
+                  Date<span className="ml-0.5 text-danger">*</span>
                 </label>
                 <input
                   id="tx-date"
                   type="date"
-                  className={`${sharedStyles.formInput} mono`}
+                  className={`${formInput} mono`}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   disabled={submitting}
                 />
               </div>
 
-              <div className={sharedStyles.formField}>
-                <label className={sharedStyles.formLabel} htmlFor="tx-desc">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  className="text-[13px] font-medium text-ink-primary"
+                  htmlFor="tx-desc"
+                >
                   Description
-                  <span className={sharedStyles.requiredMark}>*</span>
+                  <span className="ml-0.5 text-danger">*</span>
                 </label>
                 <input
                   id="tx-desc"
                   type="text"
                   autoFocus
-                  className={sharedStyles.formInput}
+                  className={formInput}
                   placeholder="e.g., Monthly rent payment, Grocery run"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -370,14 +386,17 @@ export function TransactionFormModal({
                 />
               </div>
 
-              <div className={sharedStyles.formField}>
-                <label className={sharedStyles.formLabel} htmlFor="tx-ref">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  className="text-[13px] font-medium text-ink-primary"
+                  htmlFor="tx-ref"
+                >
                   Reference
                 </label>
                 <input
                   id="tx-ref"
                   type="text"
-                  className={`${sharedStyles.formInput} mono`}
+                  className={`${formInput} mono`}
                   placeholder="INV-1001"
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
@@ -386,16 +405,15 @@ export function TransactionFormModal({
               </div>
             </div>
 
-            <div className={txStyles.entriesSection}>
-              <div className={txStyles.entriesHeader}>
-                <span className={sharedStyles.formLabel}>
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2.5">
+                <span className="text-[13px] font-medium text-ink-primary">
                   Journal Entries ({entries.length})
-                  <span className={sharedStyles.requiredMark}>*</span>
+                  <span className="ml-0.5 text-danger">*</span>
                 </span>
                 <button
                   type="button"
-                  className={sharedStyles.secondaryBtn}
-                  style={{ height: 30, fontSize: 12, padding: "0 10px" }}
+                  className={`${btnSecondary} !h-[30px] !px-2.5 !text-xs`}
                   onClick={addEntryLine}
                   disabled={submitting}
                 >
@@ -404,11 +422,14 @@ export function TransactionFormModal({
                 </button>
               </div>
 
-              <div className={txStyles.entriesList}>
+              <div className="flex flex-col gap-2.5">
                 {entries.map((line, index) => (
-                  <div key={line.key} className={txStyles.entryRowCard}>
+                  <div
+                    key={line.key}
+                    className="grid grid-cols-2 items-center gap-2 rounded-[10px] border border-border-subtle bg-surface-subtle p-2.5 md:grid-cols-[minmax(170px,1.4fr)_128px_124px_minmax(110px,1fr)_34px]"
+                  >
                     <select
-                      className={txStyles.compactSelect}
+                      className={`${compactFieldClass} col-span-2 md:col-span-1`}
                       value={line.accountId}
                       onChange={(e) =>
                         updateEntry(line.key, { accountId: e.target.value })
@@ -425,7 +446,7 @@ export function TransactionFormModal({
                     </select>
 
                     <div
-                      className={txStyles.sideToggle}
+                      className="grid h-9 grid-cols-2 rounded-[6px] border border-border-default bg-surface p-0.5"
                       role="radiogroup"
                       aria-label={`Entry side for line ${index + 1}`}
                     >
@@ -433,10 +454,10 @@ export function TransactionFormModal({
                         type="button"
                         role="radio"
                         aria-checked={line.type === "debit"}
-                        className={`${txStyles.sideToggleBtn} ${
+                        className={`rounded-[4px] border-none text-xs font-semibold transition-colors ${
                           line.type === "debit"
-                            ? txStyles.sideToggleDebitActive
-                            : ""
+                            ? "bg-[var(--type-asset-bg)] text-[var(--type-asset-fg)]"
+                            : "bg-transparent text-ink-muted"
                         }`}
                         onClick={() => updateEntry(line.key, { type: "debit" })}
                         disabled={submitting}
@@ -447,10 +468,10 @@ export function TransactionFormModal({
                         type="button"
                         role="radio"
                         aria-checked={line.type === "credit"}
-                        className={`${txStyles.sideToggleBtn} ${
+                        className={`rounded-[4px] border-none text-xs font-semibold transition-colors ${
                           line.type === "credit"
-                            ? txStyles.sideToggleCreditActive
-                            : ""
+                            ? "bg-[var(--type-liability-bg)] text-[var(--type-liability-fg)]"
+                            : "bg-transparent text-ink-muted"
                         }`}
                         onClick={() =>
                           updateEntry(line.key, { type: "credit" })
@@ -465,7 +486,7 @@ export function TransactionFormModal({
                       type="number"
                       step="0.01"
                       min="0"
-                      className={`${txStyles.compactInput} mono`}
+                      className={`${compactFieldClass} mono`}
                       placeholder="0.00"
                       value={line.amount}
                       onChange={(e) =>
@@ -477,7 +498,7 @@ export function TransactionFormModal({
 
                     <input
                       type="text"
-                      className={txStyles.compactInput}
+                      className={`${compactFieldClass} col-span-2 md:col-span-1`}
                       placeholder="Line note (optional)"
                       value={line.description}
                       onChange={(e) =>
@@ -489,7 +510,7 @@ export function TransactionFormModal({
 
                     <button
                       type="button"
-                      className={`${sharedStyles.iconBtn} ${sharedStyles.iconBtnDanger}`}
+                      className={btnIconDanger}
                       onClick={() => removeEntryLine(line.key)}
                       disabled={submitting || entries.length <= 2}
                       title={
@@ -507,46 +528,46 @@ export function TransactionFormModal({
 
               {/* Live Double-Entry Balance Bar */}
               <div
-                className={`${txStyles.balanceSummaryBar} ${
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-[10px] border px-3.5 py-3 ${
                   balanceStats.isBalanced
-                    ? txStyles.balanceSummaryOk
+                    ? "border-success-border bg-success-soft"
                     : hasDiff
-                      ? txStyles.balanceSummaryError
-                      : ""
+                      ? "border-danger-border bg-danger-soft"
+                      : "border-border-subtle bg-surface-subtle"
                 }`}
               >
-                <div className={txStyles.balanceTotals}>
-                  <div className={txStyles.balanceTotalItem}>
-                    <span className={txStyles.balanceTotalLabel}>
+                <div className="flex flex-wrap items-center gap-[18px]">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                       Total Debits
                     </span>
-                    <span className={`${txStyles.balanceTotalValue} mono`}>
+                    <span className="mono text-sm font-semibold text-ink-primary">
                       {formatMoney(balanceStats.totalDebit)}
                     </span>
                   </div>
-                  <div className={txStyles.balanceTotalItem}>
-                    <span className={txStyles.balanceTotalLabel}>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                       Total Credits
                     </span>
-                    <span className={`${txStyles.balanceTotalValue} mono`}>
+                    <span className="mono text-sm font-semibold text-ink-primary">
                       {formatMoney(balanceStats.totalCredit)}
                     </span>
                   </div>
-                  <div className={txStyles.balanceTotalItem}>
-                    <span className={txStyles.balanceTotalLabel}>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                       Difference
                     </span>
-                    <span className={`${txStyles.balanceTotalValue} mono`}>
+                    <span className="mono text-sm font-semibold text-ink-primary">
                       {formatMoney(Math.abs(balanceStats.diff))}
                     </span>
                   </div>
                 </div>
 
-                <div className={txStyles.balanceStatusGroup}>
+                <div className="flex items-center gap-2">
                   {hasDiff && (
                     <button
                       type="button"
-                      className={txStyles.autoBalanceBtn}
+                      className="h-7 rounded-[6px] border border-border-default bg-surface px-2.5 text-xs font-medium text-ink-primary hover:border-accent hover:text-accent"
                       onClick={handleAutoBalance}
                       disabled={submitting}
                     >
@@ -555,16 +576,12 @@ export function TransactionFormModal({
                   )}
 
                   {balanceStats.isBalanced ? (
-                    <span
-                      className={`${txStyles.balanceStatusPill} ${txStyles.balanceStatusPillOk}`}
-                    >
+                    <span className="inline-flex items-center gap-[5px] rounded-full border border-success-border bg-white px-2.5 py-1 text-xs font-semibold text-[var(--type-asset-fg)]">
                       <CheckIcon size={13} />
                       Balanced
                     </span>
                   ) : (
-                    <span
-                      className={`${txStyles.balanceStatusPill} ${txStyles.balanceStatusPillErr}`}
-                    >
+                    <span className="inline-flex items-center gap-[5px] rounded-full border border-danger-border bg-white px-2.5 py-1 text-xs font-semibold text-danger">
                       <AlertCircleIcon size={13} />
                       {hasDiff ? "Unbalanced" : "Enter amounts"}
                     </span>
@@ -574,10 +591,10 @@ export function TransactionFormModal({
             </div>
           </div>
 
-          <div className={sharedStyles.modalFooter}>
+          <div className="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-surface-subtle px-[22px] py-3.5">
             <button
               type="button"
-              className={sharedStyles.secondaryBtn}
+              className={btnSecondary}
               onClick={onClose}
               disabled={submitting}
             >
@@ -585,7 +602,7 @@ export function TransactionFormModal({
             </button>
             <button
               type="submit"
-              className={sharedStyles.primaryBtn}
+              className={btnPrimary}
               disabled={submitting || !balanceStats.isBalanced}
             >
               {submitting ? (

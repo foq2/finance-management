@@ -15,6 +15,13 @@ import {
 } from "../../lib/types";
 import { accountApi, ApiClientError, categoryApi } from "../../lib/api";
 import { formatDate, formatMoney, shortenId } from "../../lib/format";
+import {
+  ACCOUNT_TYPE_BADGE,
+  btnIcon,
+  btnIconDanger,
+  btnPrimary,
+  btnSecondary,
+} from "../../lib/ui";
 import { WorkspaceShell } from "../../components/WorkspaceShell";
 import { AccountFormModal } from "../../components/AccountFormModal";
 import { AccountBalanceDrawer } from "../../components/AccountBalanceDrawer";
@@ -33,7 +40,6 @@ import {
   TrashIcon,
   WalletIcon,
 } from "../../components/icons";
-import styles from "./accounts.module.css";
 
 interface ToastItem {
   id: number;
@@ -118,7 +124,10 @@ export default function AccountsPage() {
         }),
         categoryApi
           .list({ page: 1, pageSize: 100 })
-          .catch(() => ({ data: [] as Category[], pagination: DEFAULT_PAGINATION })),
+          .catch(() => ({
+            data: [] as Category[],
+            pagination: DEFAULT_PAGINATION,
+          })),
       ]);
 
       setAccounts(res.data);
@@ -258,8 +267,7 @@ export default function AccountsPage() {
       mobileAction={
         <button
           type="button"
-          className={styles.primaryBtn}
-          style={{ height: 34, padding: "0 11px", fontSize: 12.5 }}
+          className={`${btnPrimary} !h-[34px] !px-[11px] !text-[12.5px]`}
           onClick={() => {
             setEditingAccount(null);
             setFormOpen(true);
@@ -270,19 +278,21 @@ export default function AccountsPage() {
         </button>
       }
     >
-      <header className={styles.pageHeader}>
+      <header className="mb-6 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-start">
         <div>
-          <h1 className={styles.pageTitle}>Chart of Accounts</h1>
-          <p className={styles.pageSubtitle}>
+          <h1 className="mb-1 text-2xl font-semibold tracking-[-0.025em] text-ink-primary">
+            Chart of Accounts
+          </h1>
+          <p className="text-[13.5px] text-ink-muted">
             Manage your ledger accounts, classifications, and real-time
             double-entry balances.
           </p>
         </div>
 
-        <div className={styles.headerActions}>
+        <div className="flex shrink-0 items-center justify-start gap-2.5">
           <button
             type="button"
-            className={styles.secondaryBtn}
+            className={btnSecondary}
             onClick={() => void loadAccounts()}
             disabled={loading}
           >
@@ -291,7 +301,7 @@ export default function AccountsPage() {
           </button>
           <button
             type="button"
-            className={styles.primaryBtn}
+            className={btnPrimary}
             onClick={() => {
               setEditingAccount(null);
               setFormOpen(true);
@@ -304,57 +314,72 @@ export default function AccountsPage() {
       </header>
 
       {/* Summary KPI Row */}
-      <section className={styles.kpiGrid} aria-label="Account summary">
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>Total Accounts</div>
-          <div className={`${styles.kpiValue} mono`}>{pagination.total}</div>
-          <div className={styles.kpiHint}>
+      <section
+        className="mb-[22px] grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+        aria-label="Account summary"
+      >
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Total Accounts
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-ink-primary">
+            {pagination.total}
+          </div>
+          <div className="text-[11.5px] text-ink-muted">
             {typeFilter === "all"
               ? "Across all 5 account types"
               : `Filtered by ${ACCOUNT_TYPE_META[typeFilter].pluralLabel}`}
           </div>
         </div>
 
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>Assets (Loaded)</div>
-          <div
-            className={`${styles.kpiValue} ${styles.kpiValuePositive} mono`}
-          >
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Assets (Loaded)
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-[var(--type-asset-fg)]">
             {formatMoney(summary.totalAssets)}
           </div>
-          <div className={styles.kpiHint}>Debit-normal accounts</div>
+          <div className="text-[11.5px] text-ink-muted">
+            Debit-normal accounts
+          </div>
         </div>
 
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>Liabilities (Loaded)</div>
-          <div
-            className={`${styles.kpiValue} ${styles.kpiValueNegative} mono`}
-          >
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Liabilities (Loaded)
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-[var(--type-liability-fg)]">
             {formatMoney(summary.totalLiabilities)}
           </div>
-          <div className={styles.kpiHint}>Credit-normal obligations</div>
+          <div className="text-[11.5px] text-ink-muted">
+            Credit-normal obligations
+          </div>
         </div>
 
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiLabel}>Net Position</div>
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Net Position
+          </div>
           <div
-            className={`${styles.kpiValue} ${
+            className={`mono mb-1 text-[22px] font-semibold tracking-[-0.025em] ${
               summary.netPosition >= 0
-                ? styles.kpiValuePositive
-                : styles.kpiValueNegative
-            } mono`}
+                ? "text-[var(--type-asset-fg)]"
+                : "text-[var(--type-liability-fg)]"
+            }`}
           >
             {formatMoney(summary.netPosition)}
           </div>
-          <div className={styles.kpiHint}>Assets minus liabilities</div>
+          <div className="text-[11.5px] text-ink-muted">
+            Assets minus liabilities
+          </div>
         </div>
       </section>
 
       {/* Accounts Table Card */}
-      <section className={styles.card}>
-        <div className={styles.toolbar}>
+      <section className="overflow-hidden rounded-[14px] border border-border-subtle bg-surface shadow-[var(--shadow-xs)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-[18px] py-3.5">
           <div
-            className={styles.filterTabs}
+            className="flex flex-wrap items-center gap-1 rounded-[10px] border border-border-subtle bg-surface-subtle p-[3px]"
             role="tablist"
             aria-label="Filter by account type"
           >
@@ -362,8 +387,10 @@ export default function AccountsPage() {
               type="button"
               role="tab"
               aria-selected={typeFilter === "all"}
-              className={`${styles.filterTab} ${
-                typeFilter === "all" ? styles.filterTabActive : ""
+              className={`h-[30px] rounded-[7px] border-none px-[11px] text-[12.5px] font-medium transition-all ${
+                typeFilter === "all"
+                  ? "bg-surface text-ink-primary shadow-[var(--shadow-xs)]"
+                  : "bg-transparent text-ink-secondary hover:text-ink-primary"
               }`}
               onClick={() => handleTypeFilterChange("all")}
             >
@@ -375,8 +402,10 @@ export default function AccountsPage() {
                 type="button"
                 role="tab"
                 aria-selected={typeFilter === t}
-                className={`${styles.filterTab} ${
-                  typeFilter === t ? styles.filterTabActive : ""
+                className={`h-[30px] rounded-[7px] border-none px-[11px] text-[12.5px] font-medium transition-all ${
+                  typeFilter === t
+                    ? "bg-surface text-ink-primary shadow-[var(--shadow-xs)]"
+                    : "bg-transparent text-ink-secondary hover:text-ink-primary"
                 }`}
                 onClick={() => handleTypeFilterChange(t)}
               >
@@ -385,11 +414,14 @@ export default function AccountsPage() {
             ))}
           </div>
 
-          <div className={styles.searchWrap}>
-            <SearchIcon size={15} className={styles.searchIcon} />
+          <div className="relative w-full max-w-full md:w-[260px]">
+            <SearchIcon
+              size={15}
+              className="pointer-events-none absolute left-[11px] top-1/2 -translate-y-1/2 text-ink-muted"
+            />
             <input
               type="search"
-              className={styles.searchInput}
+              className="h-9 w-full rounded-[10px] border border-border-subtle bg-surface-subtle pl-[34px] pr-3 text-[13px] outline-none transition-[background-color,border-color,box-shadow] focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--accent-primary-ring)]"
               placeholder="Search name, notes, category…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -399,15 +431,17 @@ export default function AccountsPage() {
         </div>
 
         {error && (
-          <div className={styles.errorBox} role="alert">
-            <div className={styles.errorBoxLeft}>
+          <div
+            className="mx-[18px] my-4 flex items-center justify-between gap-3 rounded-[10px] border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] text-danger"
+            role="alert"
+          >
+            <div className="flex items-center gap-[9px]">
               <AlertCircleIcon size={16} />
               <span>{error}</span>
             </div>
             <button
               type="button"
-              className={styles.secondaryBtn}
-              style={{ height: 30, fontSize: 12 }}
+              className={`${btnSecondary} !h-[30px] !text-xs`}
               onClick={() => void loadAccounts()}
             >
               Retry
@@ -415,85 +449,68 @@ export default function AccountsPage() {
           </div>
         )}
 
-        <div className={styles.tableScroll}>
+        <div className="w-full overflow-x-auto">
           {loading ? (
-            <table className={styles.table}>
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr>
-                  <th>Account</th>
-                  <th>Type</th>
-                  <th>Category</th>
-                  <th className={styles.alignRight}>Balance</th>
-                  <th>Updated</th>
-                  <th className={styles.alignRight}>Actions</th>
+                <tr className="border-b border-border-subtle bg-surface-subtle text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Account
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Type
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Category
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Balance
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Updated
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border-subtle">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <tr key={idx}>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 15, width: 160, marginBottom: 6 }}
-                      />
-                      <div
-                        className="skeleton"
-                        style={{ height: 12, width: 220 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton mb-1.5 h-[15px] w-40" />
+                      <div className="skeleton h-3 w-[220px]" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 22, width: 74, borderRadius: 99 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-[22px] w-[74px] !rounded-full" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 22, width: 112 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-[22px] w-28" />
                     </td>
-                    <td className={styles.alignRight}>
-                      <div
-                        className="skeleton"
-                        style={{
-                          height: 15,
-                          width: 90,
-                          marginLeft: "auto",
-                        }}
-                      />
+                    <td className="px-[18px] py-3.5 text-right align-middle">
+                      <div className="skeleton ml-auto h-[15px] w-[90px]" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 13, width: 82 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-[13px] w-[82px]" />
                     </td>
-                    <td className={styles.alignRight}>
-                      <div
-                        className="skeleton"
-                        style={{
-                          height: 24,
-                          width: 86,
-                          marginLeft: "auto",
-                        }}
-                      />
+                    <td className="px-[18px] py-3.5 text-right align-middle">
+                      <div className="skeleton ml-auto h-6 w-[86px]" />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : filteredAccounts.length === 0 ? (
-            <div className={styles.emptyState}>
-              <div className={styles.emptyIcon}>
+            <div className="flex flex-col items-center gap-2.5 px-6 py-14 text-center">
+              <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-[14px] border border-border-subtle bg-surface-subtle text-ink-muted">
                 <WalletIcon size={22} />
               </div>
-              <h3 className={styles.emptyTitle}>
+              <h3 className="text-[15px] font-semibold text-ink-primary">
                 {searchQuery || typeFilter !== "all"
                   ? "No matching accounts"
                   : "No accounts yet"}
               </h3>
-              <p className={styles.emptyDesc}>
+              <p className="mb-2 max-w-[360px] text-[13.5px] leading-normal text-ink-muted">
                 {searchQuery || typeFilter !== "all"
                   ? "Try clearing your search query or switching to a different account type."
                   : "Create your first asset, liability, equity, income, or expense account to begin tracking balances."}
@@ -501,7 +518,7 @@ export default function AccountsPage() {
               {searchQuery || typeFilter !== "all" ? (
                 <button
                   type="button"
-                  className={styles.secondaryBtn}
+                  className={btnSecondary}
                   onClick={() => {
                     setSearchQuery("");
                     handleTypeFilterChange("all");
@@ -512,7 +529,7 @@ export default function AccountsPage() {
               ) : (
                 <button
                   type="button"
-                  className={styles.primaryBtn}
+                  className={btnPrimary}
                   onClick={() => {
                     setEditingAccount(null);
                     setFormOpen(true);
@@ -524,18 +541,30 @@ export default function AccountsPage() {
               )}
             </div>
           ) : (
-            <table className={styles.table}>
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr>
-                  <th>Account</th>
-                  <th>Type</th>
-                  <th>Category</th>
-                  <th className={styles.alignRight}>Balance</th>
-                  <th>Updated</th>
-                  <th className={styles.alignRight}>Actions</th>
+                <tr className="border-b border-border-subtle bg-surface-subtle text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Account
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Type
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Category
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Balance
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Updated
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border-subtle">
                 {filteredAccounts.map((acc) => {
                   const meta = ACCOUNT_TYPE_META[acc.type];
                   const bal = balances[acc.id];
@@ -545,32 +574,37 @@ export default function AccountsPage() {
                   return (
                     <tr
                       key={acc.id}
-                      className={styles.tableRow}
+                      className="cursor-pointer transition-colors hover:bg-surface-subtle"
                       onClick={() => setInspectingAccount(acc)}
                     >
-                      <td className={styles.accountCell}>
-                        <div className={styles.accountName}>{acc.name}</div>
-                        <div className={styles.accountDesc}>
+                      <td className="min-w-[200px] px-[18px] py-3.5 align-middle">
+                        <div className="mb-0.5 text-[13.5px] font-semibold text-ink-primary">
+                          {acc.name}
+                        </div>
+                        <div className="max-w-[320px] truncate text-[12.5px] text-ink-muted">
                           {acc.description || "—"}
                         </div>
                       </td>
 
-                      <td>
+                      <td className="px-[18px] py-3.5 align-middle">
                         <span
-                          className={`${styles.typeBadge} ${
-                            styles[`type_${acc.type}`]
-                          }`}
+                          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-[9px] py-[3px] text-xs font-medium ${ACCOUNT_TYPE_BADGE[acc.type]}`}
                         >
-                          <span className={styles.typeDot} />
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" />
                           {meta.label}
                         </span>
                       </td>
 
-                      <td onClick={(e) => e.stopPropagation()}>
+                      <td
+                        className="px-[18px] py-3.5 align-middle"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {acc.categoryId ? (
                           <button
                             type="button"
-                            className={`${styles.idPill} ${cat ? "" : "mono"}`}
+                            className={`inline-flex items-center gap-[5px] rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-[3px] text-[11.5px] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary ${
+                              cat ? "" : "mono"
+                            }`}
                             onClick={() =>
                               handleCopy(acc.categoryId, "Category ID")
                             }
@@ -582,47 +616,44 @@ export default function AccountsPage() {
                             <CopyIcon size={12} />
                           </button>
                         ) : (
-                          <span className={styles.dateCell}>—</span>
+                          <span className="whitespace-nowrap text-[12.5px] text-ink-muted">
+                            —
+                          </span>
                         )}
                       </td>
 
-                      <td className={styles.alignRight}>
+                      <td className="px-[18px] py-3.5 text-right align-middle">
                         {isBalLoading && !bal ? (
-                          <div
-                            className="skeleton"
-                            style={{
-                              height: 15,
-                              width: 84,
-                              marginLeft: "auto",
-                            }}
-                          />
+                          <div className="skeleton ml-auto h-[15px] w-[84px]" />
                         ) : bal ? (
                           <>
-                            <div className={`${styles.balanceValue} mono`}>
+                            <div className="mono whitespace-nowrap text-[13.5px] font-semibold text-ink-primary">
                               {formatMoney(bal.balance)}
                             </div>
-                            <div className={`${styles.balanceSub} mono`}>
+                            <div className="mono mt-0.5 whitespace-nowrap text-[11px] text-ink-muted">
                               D {formatMoney(bal.totalDebit)} · C{" "}
                               {formatMoney(bal.totalCredit)}
                             </div>
                           </>
                         ) : (
-                          <span className={styles.dateCell}>—</span>
+                          <span className="whitespace-nowrap text-[12.5px] text-ink-muted">
+                            —
+                          </span>
                         )}
                       </td>
 
-                      <td className={`${styles.dateCell} tabular`}>
+                      <td className="tabular whitespace-nowrap px-[18px] py-3.5 align-middle text-[12.5px] text-ink-muted">
                         {formatDate(acc.updatedAt)}
                       </td>
 
                       <td
-                        className={styles.alignRight}
+                        className="px-[18px] py-3.5 text-right align-middle"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className={styles.rowActions}>
+                        <div className="inline-flex items-center justify-end gap-1">
                           <button
                             type="button"
-                            className={styles.iconBtn}
+                            className={btnIcon}
                             title="Inspect balance"
                             aria-label={`Inspect balance for ${acc.name}`}
                             onClick={() => setInspectingAccount(acc)}
@@ -631,7 +662,7 @@ export default function AccountsPage() {
                           </button>
                           <button
                             type="button"
-                            className={styles.iconBtn}
+                            className={btnIcon}
                             title="Edit account"
                             aria-label={`Edit ${acc.name}`}
                             onClick={() => {
@@ -643,7 +674,7 @@ export default function AccountsPage() {
                           </button>
                           <button
                             type="button"
-                            className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                            className={btnIconDanger}
                             title="Delete account"
                             aria-label={`Delete ${acc.name}`}
                             onClick={() => setDeletingAccount(acc)}
@@ -661,7 +692,7 @@ export default function AccountsPage() {
         </div>
 
         {/* Pagination Footer */}
-        <div className={styles.paginationBar}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-surface-subtle px-[18px] py-[13px] text-[12.5px] text-ink-muted">
           <span className="tabular">
             Showing{" "}
             <strong>
@@ -670,13 +701,11 @@ export default function AccountsPage() {
             of <strong>{pagination.total}</strong> accounts
           </span>
 
-          <div className={styles.paginationControls}>
-            <label
-              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-            >
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-1.5">
               <span>Rows</span>
               <select
-                className={styles.pageSizeSelect}
+                className="h-[30px] rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] text-ink-primary"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
@@ -693,10 +722,10 @@ export default function AccountsPage() {
               Page {pagination.page} of {Math.max(1, pagination.totalPages)}
             </span>
 
-            <div className={styles.pageBtnGroup}>
+            <div className="inline-flex items-center gap-1">
               <button
                 type="button"
-                className={styles.pageBtn}
+                className="inline-flex h-[30px] min-w-[30px] items-center justify-center gap-1 rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] font-medium text-ink-secondary hover:not-disabled:bg-surface-hover hover:not-disabled:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={pagination.page <= 1 || loading}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
@@ -705,7 +734,7 @@ export default function AccountsPage() {
               </button>
               <button
                 type="button"
-                className={styles.pageBtn}
+                className="inline-flex h-[30px] min-w-[30px] items-center justify-center gap-1 rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] font-medium text-ink-secondary hover:not-disabled:bg-surface-hover hover:not-disabled:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={pagination.page >= pagination.totalPages || loading}
                 onClick={() => setPage((p) => p + 1)}
                 aria-label="Next page"
@@ -751,12 +780,16 @@ export default function AccountsPage() {
       />
 
       {toasts.length > 0 && (
-        <div className={styles.toastStack} role="status" aria-live="polite">
+        <div
+          className="fixed bottom-5 right-5 z-80 flex max-w-[340px] flex-col gap-2"
+          role="status"
+          aria-live="polite"
+        >
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className={`${styles.toast} ${
-                toast.tone === "error" ? styles.toastError : ""
+              className={`flex animate-slide-up items-center gap-[9px] rounded-[10px] px-3.5 py-[11px] text-[13px] font-medium text-white shadow-[var(--shadow-md)] ${
+                toast.tone === "error" ? "bg-danger" : "bg-dark"
               }`}
             >
               {toast.tone === "error" ? (

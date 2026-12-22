@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { accountApi, ApiClientError, categoryApi } from "../../lib/api";
 import { formatDate, shortenId } from "../../lib/format";
+import { btnIcon, btnIconDanger, btnPrimary, btnSecondary } from "../../lib/ui";
 import type {
   Account,
   Category,
@@ -30,8 +31,6 @@ import {
   TagIcon,
   TrashIcon,
 } from "../../components/icons";
-import sharedStyles from "../accounts/accounts.module.css";
-import styles from "./categories.module.css";
 
 interface ToastItem {
   id: number;
@@ -101,7 +100,10 @@ export default function CategoriesPage() {
         categoryApi.list({ page, pageSize }),
         accountApi
           .list({ page: 1, pageSize: 100 })
-          .catch(() => ({ data: [] as Account[], pagination: DEFAULT_PAGINATION })),
+          .catch(() => ({
+            data: [] as Account[],
+            pagination: DEFAULT_PAGINATION,
+          })),
       ]);
 
       setCategories(catRes.data);
@@ -280,8 +282,7 @@ export default function CategoriesPage() {
       mobileAction={
         <button
           type="button"
-          className={sharedStyles.primaryBtn}
-          style={{ height: 34, padding: "0 11px", fontSize: 12.5 }}
+          className={`${btnPrimary} !h-[34px] !px-[11px] !text-[12.5px]`}
           onClick={() => openCreateModal(null)}
         >
           <PlusIcon size={14} />
@@ -289,19 +290,21 @@ export default function CategoriesPage() {
         </button>
       }
     >
-      <header className={sharedStyles.pageHeader}>
+      <header className="mb-6 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-start">
         <div>
-          <h1 className={sharedStyles.pageTitle}>Categories</h1>
-          <p className={sharedStyles.pageSubtitle}>
+          <h1 className="mb-1 text-2xl font-semibold tracking-[-0.025em] text-ink-primary">
+            Categories
+          </h1>
+          <p className="text-[13.5px] text-ink-muted">
             Structure your chart of accounts with hierarchical root groups and
             subcategories.
           </p>
         </div>
 
-        <div className={sharedStyles.headerActions}>
+        <div className="flex shrink-0 items-center justify-start gap-2.5">
           <button
             type="button"
-            className={sharedStyles.secondaryBtn}
+            className={btnSecondary}
             onClick={() => void loadData()}
             disabled={loading}
           >
@@ -310,7 +313,7 @@ export default function CategoriesPage() {
           </button>
           <button
             type="button"
-            className={sharedStyles.primaryBtn}
+            className={btnPrimary}
             onClick={() => openCreateModal(null)}
           >
             <PlusIcon size={15} />
@@ -320,47 +323,64 @@ export default function CategoriesPage() {
       </header>
 
       {/* Summary KPI Row */}
-      <section className={sharedStyles.kpiGrid} aria-label="Category summary">
-        <div className={sharedStyles.kpiCard}>
-          <div className={sharedStyles.kpiLabel}>Total Categories</div>
-          <div className={`${sharedStyles.kpiValue} mono`}>{metrics.total}</div>
-          <div className={sharedStyles.kpiHint}>Active classification nodes</div>
+      <section
+        className="mb-[22px] grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+        aria-label="Category summary"
+      >
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Total Categories
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-ink-primary">
+            {metrics.total}
+          </div>
+          <div className="text-[11.5px] text-ink-muted">
+            Active classification nodes
+          </div>
         </div>
 
-        <div className={sharedStyles.kpiCard}>
-          <div className={sharedStyles.kpiLabel}>Root Groups</div>
-          <div className={`${sharedStyles.kpiValue} mono`}>
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Root Groups
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-ink-primary">
             {metrics.rootCount}
           </div>
-          <div className={sharedStyles.kpiHint}>Top-level parent categories</div>
+          <div className="text-[11.5px] text-ink-muted">
+            Top-level parent categories
+          </div>
         </div>
 
-        <div className={sharedStyles.kpiCard}>
-          <div className={sharedStyles.kpiLabel}>Subcategories</div>
-          <div className={`${sharedStyles.kpiValue} mono`}>
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Subcategories
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-ink-primary">
             {metrics.subCount}
           </div>
-          <div className={sharedStyles.kpiHint}>Nested child groups</div>
+          <div className="text-[11.5px] text-ink-muted">
+            Nested child groups
+          </div>
         </div>
 
-        <div className={sharedStyles.kpiCard}>
-          <div className={sharedStyles.kpiLabel}>Linked Accounts</div>
-          <div
-            className={`${sharedStyles.kpiValue} ${sharedStyles.kpiValuePositive} mono`}
-          >
+        <div className="rounded-[14px] border border-border-subtle bg-surface px-5 py-[18px] shadow-[var(--shadow-xs)]">
+          <div className="mb-2 text-xs font-medium text-ink-muted">
+            Linked Accounts
+          </div>
+          <div className="mono mb-1 text-[22px] font-semibold tracking-[-0.025em] text-[var(--type-asset-fg)]">
             {metrics.linkedAccountCount}
           </div>
-          <div className={sharedStyles.kpiHint}>
+          <div className="text-[11.5px] text-ink-muted">
             Accounts assigned to categories
           </div>
         </div>
       </section>
 
       {/* Categories Table Card */}
-      <section className={sharedStyles.card}>
-        <div className={sharedStyles.toolbar}>
+      <section className="overflow-hidden rounded-[14px] border border-border-subtle bg-surface shadow-[var(--shadow-xs)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-[18px] py-3.5">
           <div
-            className={sharedStyles.filterTabs}
+            className="flex flex-wrap items-center gap-1 rounded-[10px] border border-border-subtle bg-surface-subtle p-[3px]"
             role="tablist"
             aria-label="Filter category hierarchy level"
           >
@@ -376,8 +396,10 @@ export default function CategoriesPage() {
                 type="button"
                 role="tab"
                 aria-selected={levelFilter === tab.id}
-                className={`${sharedStyles.filterTab} ${
-                  levelFilter === tab.id ? sharedStyles.filterTabActive : ""
+                className={`h-[30px] rounded-[7px] border-none px-[11px] text-[12.5px] font-medium transition-all ${
+                  levelFilter === tab.id
+                    ? "bg-surface text-ink-primary shadow-[var(--shadow-xs)]"
+                    : "bg-transparent text-ink-secondary hover:text-ink-primary"
                 }`}
                 onClick={() => setLevelFilter(tab.id)}
               >
@@ -386,12 +408,18 @@ export default function CategoriesPage() {
             ))}
           </div>
 
-          <div className={styles.toolbarRight}>
-            <div className={styles.viewToggle} role="group" aria-label="View mode">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div
+              className="inline-flex items-center gap-0.5 rounded-[10px] border border-border-subtle bg-surface-subtle p-[3px]"
+              role="group"
+              aria-label="View mode"
+            >
               <button
                 type="button"
-                className={`${styles.viewBtn} ${
-                  viewMode === "tree" ? styles.viewBtnActive : ""
+                className={`inline-flex h-7 items-center gap-[5px] rounded-[7px] border-none px-2.5 text-xs font-medium transition-colors ${
+                  viewMode === "tree"
+                    ? "bg-surface text-ink-primary shadow-[var(--shadow-xs)]"
+                    : "bg-transparent text-ink-secondary hover:text-ink-primary"
                 }`}
                 onClick={() => setViewMode("tree")}
               >
@@ -400,8 +428,10 @@ export default function CategoriesPage() {
               </button>
               <button
                 type="button"
-                className={`${styles.viewBtn} ${
-                  viewMode === "flat" ? styles.viewBtnActive : ""
+                className={`inline-flex h-7 items-center gap-[5px] rounded-[7px] border-none px-2.5 text-xs font-medium transition-colors ${
+                  viewMode === "flat"
+                    ? "bg-surface text-ink-primary shadow-[var(--shadow-xs)]"
+                    : "bg-transparent text-ink-secondary hover:text-ink-primary"
                 }`}
                 onClick={() => setViewMode("flat")}
               >
@@ -410,11 +440,14 @@ export default function CategoriesPage() {
               </button>
             </div>
 
-            <div className={sharedStyles.searchWrap}>
-              <SearchIcon size={15} className={sharedStyles.searchIcon} />
+            <div className="relative w-full max-w-full md:w-[260px]">
+              <SearchIcon
+                size={15}
+                className="pointer-events-none absolute left-[11px] top-1/2 -translate-y-1/2 text-ink-muted"
+              />
               <input
                 type="search"
-                className={sharedStyles.searchInput}
+                className="h-9 w-full rounded-[10px] border border-border-subtle bg-surface-subtle pl-[34px] pr-3 text-[13px] outline-none transition-[background-color,border-color,box-shadow] focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--accent-primary-ring)]"
                 placeholder="Search category or ID…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -425,15 +458,17 @@ export default function CategoriesPage() {
         </div>
 
         {error && (
-          <div className={sharedStyles.errorBox} role="alert">
-            <div className={sharedStyles.errorBoxLeft}>
+          <div
+            className="mx-[18px] my-4 flex items-center justify-between gap-3 rounded-[10px] border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] text-danger"
+            role="alert"
+          >
+            <div className="flex items-center gap-[9px]">
               <AlertCircleIcon size={16} />
               <span>{error}</span>
             </div>
             <button
               type="button"
-              className={sharedStyles.secondaryBtn}
-              style={{ height: 30, fontSize: 12 }}
+              className={`${btnSecondary} !h-[30px] !text-xs`}
               onClick={() => void loadData()}
             >
               Retry
@@ -441,73 +476,67 @@ export default function CategoriesPage() {
           </div>
         )}
 
-        <div className={sharedStyles.tableScroll}>
+        <div className="w-full overflow-x-auto">
           {loading ? (
-            <table className={sharedStyles.table}>
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr>
-                  <th>Category</th>
-                  <th>Parent</th>
-                  <th>Linked Accounts</th>
-                  <th>Category ID</th>
-                  <th>Updated</th>
-                  <th className={sharedStyles.alignRight}>Actions</th>
+                <tr className="border-b border-border-subtle bg-surface-subtle text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Category
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Parent
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Linked Accounts
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Category ID
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Updated
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border-subtle">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <tr key={idx}>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 15, width: 170 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-[15px] w-[170px]" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 22, width: 96, borderRadius: 99 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-[22px] w-24 !rounded-full" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 22, width: 130 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-[22px] w-[130px]" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 22, width: 112 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-[22px] w-28" />
                     </td>
-                    <td>
-                      <div
-                        className="skeleton"
-                        style={{ height: 13, width: 82 }}
-                      />
+                    <td className="px-[18px] py-3.5 align-middle">
+                      <div className="skeleton h-[13px] w-[82px]" />
                     </td>
-                    <td className={sharedStyles.alignRight}>
-                      <div
-                        className="skeleton"
-                        style={{ height: 24, width: 88, marginLeft: "auto" }}
-                      />
+                    <td className="px-[18px] py-3.5 text-right align-middle">
+                      <div className="skeleton ml-auto h-6 w-[88px]" />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : rows.length === 0 ? (
-            <div className={sharedStyles.emptyState}>
-              <div className={sharedStyles.emptyIcon}>
+            <div className="flex flex-col items-center gap-2.5 px-6 py-14 text-center">
+              <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-[14px] border border-border-subtle bg-surface-subtle text-ink-muted">
                 <TagIcon size={22} />
               </div>
-              <h3 className={sharedStyles.emptyTitle}>
+              <h3 className="text-[15px] font-semibold text-ink-primary">
                 {searchQuery || levelFilter !== "all"
                   ? "No matching categories"
                   : "No categories yet"}
               </h3>
-              <p className={sharedStyles.emptyDesc}>
+              <p className="mb-2 max-w-[360px] text-[13.5px] leading-normal text-ink-muted">
                 {searchQuery || levelFilter !== "all"
                   ? "Try clearing your search or switching the hierarchy filter."
                   : "Create root categories like Assets, Liabilities, or Living Expenses to organize your accounts."}
@@ -515,7 +544,7 @@ export default function CategoriesPage() {
               {searchQuery || levelFilter !== "all" ? (
                 <button
                   type="button"
-                  className={sharedStyles.secondaryBtn}
+                  className={btnSecondary}
                   onClick={() => {
                     setSearchQuery("");
                     setLevelFilter("all");
@@ -526,7 +555,7 @@ export default function CategoriesPage() {
               ) : (
                 <button
                   type="button"
-                  className={sharedStyles.primaryBtn}
+                  className={btnPrimary}
                   onClick={() => openCreateModal(null)}
                 >
                   <PlusIcon size={15} />
@@ -535,18 +564,30 @@ export default function CategoriesPage() {
               )}
             </div>
           ) : (
-            <table className={sharedStyles.table}>
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr>
-                  <th>Category</th>
-                  <th>Parent</th>
-                  <th>Linked Accounts</th>
-                  <th>Category ID</th>
-                  <th>Updated</th>
-                  <th className={sharedStyles.alignRight}>Actions</th>
+                <tr className="border-b border-border-subtle bg-surface-subtle text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Category
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Parent
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Linked Accounts
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Category ID
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px]">
+                    Updated
+                  </th>
+                  <th className="whitespace-nowrap px-[18px] py-[11px] text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border-subtle">
                 {rows.map(({ category, depth, childCount }) => {
                   const parent = category.parentId
                     ? categoryById.get(category.parentId)
@@ -559,10 +600,13 @@ export default function CategoriesPage() {
                     depth > 0;
 
                   return (
-                    <tr key={category.id} className={sharedStyles.tableRow}>
-                      <td>
+                    <tr
+                      key={category.id}
+                      className="cursor-pointer transition-colors hover:bg-surface-subtle"
+                    >
+                      <td className="px-[18px] py-3.5 align-middle">
                         <div
-                          className={styles.categoryNameCell}
+                          className="flex min-w-[220px] items-center gap-2"
                           style={{
                             paddingLeft: showIndent ? depth * 22 : 0,
                           }}
@@ -570,15 +614,15 @@ export default function CategoriesPage() {
                           {showIndent && (
                             <CornerDownRightIcon
                               size={14}
-                              className={styles.treeBranchIcon}
+                              className="shrink-0 text-ink-muted"
                             />
                           )}
-                          <span className={sharedStyles.accountName}>
+                          <span className="text-[13.5px] font-semibold text-ink-primary">
                             {category.name}
                           </span>
                           {childCount > 0 && (
                             <span
-                              className={`${styles.countPill} tabular`}
+                              className="tabular inline-flex h-5 min-w-[22px] items-center justify-center rounded-full bg-surface-hover px-1.5 text-[11px] font-semibold text-ink-secondary"
                               title={`${childCount} subcategories`}
                             >
                               {childCount} sub
@@ -587,28 +631,35 @@ export default function CategoriesPage() {
                         </div>
                       </td>
 
-                      <td>
+                      <td className="px-[18px] py-3.5 align-middle">
                         {parent ? (
-                          <span className={styles.parentPill}>
+                          <span className="inline-flex items-center gap-[5px] rounded-full border border-[var(--type-income-border)] bg-accent-soft px-[9px] py-[3px] text-xs font-medium text-accent">
                             {parent.name}
                           </span>
                         ) : (
-                          <span className={styles.rootBadge}>Root group</span>
+                          <span className="inline-flex items-center gap-[5px] rounded-full border border-border-subtle bg-surface-subtle px-[9px] py-[3px] text-[11.5px] font-medium text-ink-secondary">
+                            Root group
+                          </span>
                         )}
                       </td>
 
-                      <td>
+                      <td className="px-[18px] py-3.5 align-middle">
                         {linked.length === 0 ? (
-                          <span className={sharedStyles.dateCell}>—</span>
+                          <span className="whitespace-nowrap text-[12.5px] text-ink-muted">
+                            —
+                          </span>
                         ) : (
-                          <div className={styles.linkedAccountsWrap}>
+                          <div className="flex flex-wrap items-center gap-1.5">
                             {linked.slice(0, 2).map((acc) => (
-                              <span key={acc.id} className={styles.accountChip}>
+                              <span
+                                key={acc.id}
+                                className="inline-flex items-center gap-1 rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-0.5 text-[11.5px] text-ink-secondary"
+                              >
                                 {acc.name}
                               </span>
                             ))}
                             {linked.length > 2 && (
-                              <span className={`${styles.countPill} tabular`}>
+                              <span className="tabular inline-flex h-5 min-w-[22px] items-center justify-center rounded-full bg-surface-hover px-1.5 text-[11px] font-semibold text-ink-secondary">
                                 +{linked.length - 2}
                               </span>
                             )}
@@ -616,10 +667,10 @@ export default function CategoriesPage() {
                         )}
                       </td>
 
-                      <td>
+                      <td className="px-[18px] py-3.5 align-middle">
                         <button
                           type="button"
-                          className={`${sharedStyles.idPill} mono`}
+                          className="mono inline-flex items-center gap-[5px] rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-[3px] text-[11.5px] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
                           onClick={() => handleCopy(category.id, "Category ID")}
                           title={category.id}
                         >
@@ -628,15 +679,15 @@ export default function CategoriesPage() {
                         </button>
                       </td>
 
-                      <td className={`${sharedStyles.dateCell} tabular`}>
+                      <td className="tabular whitespace-nowrap px-[18px] py-3.5 align-middle text-[12.5px] text-ink-muted">
                         {formatDate(category.updatedAt)}
                       </td>
 
-                      <td className={sharedStyles.alignRight}>
-                        <div className={sharedStyles.rowActions}>
+                      <td className="px-[18px] py-3.5 text-right align-middle">
+                        <div className="inline-flex items-center justify-end gap-1">
                           <button
                             type="button"
-                            className={sharedStyles.iconBtn}
+                            className={btnIcon}
                             title={`Add subcategory under ${category.name}`}
                             aria-label={`Add subcategory under ${category.name}`}
                             onClick={() => openCreateModal(category.id)}
@@ -645,7 +696,7 @@ export default function CategoriesPage() {
                           </button>
                           <button
                             type="button"
-                            className={sharedStyles.iconBtn}
+                            className={btnIcon}
                             title="Edit category"
                             aria-label={`Edit ${category.name}`}
                             onClick={() => {
@@ -658,7 +709,7 @@ export default function CategoriesPage() {
                           </button>
                           <button
                             type="button"
-                            className={`${sharedStyles.iconBtn} ${sharedStyles.iconBtnDanger}`}
+                            className={btnIconDanger}
                             title="Delete category"
                             aria-label={`Delete ${category.name}`}
                             onClick={() => setDeletingCategory(category)}
@@ -676,7 +727,7 @@ export default function CategoriesPage() {
         </div>
 
         {/* Pagination Footer */}
-        <div className={sharedStyles.paginationBar}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-surface-subtle px-[18px] py-[13px] text-[12.5px] text-ink-muted">
           <span className="tabular">
             Showing{" "}
             <strong>
@@ -685,13 +736,11 @@ export default function CategoriesPage() {
             of <strong>{pagination.total}</strong> categories
           </span>
 
-          <div className={sharedStyles.paginationControls}>
-            <label
-              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-            >
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-1.5">
               <span>Rows</span>
               <select
-                className={sharedStyles.pageSizeSelect}
+                className="h-[30px] rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] text-ink-primary"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
@@ -708,10 +757,10 @@ export default function CategoriesPage() {
               Page {pagination.page} of {Math.max(1, pagination.totalPages)}
             </span>
 
-            <div className={sharedStyles.pageBtnGroup}>
+            <div className="inline-flex items-center gap-1">
               <button
                 type="button"
-                className={sharedStyles.pageBtn}
+                className="inline-flex h-[30px] min-w-[30px] items-center justify-center gap-1 rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] font-medium text-ink-secondary hover:not-disabled:bg-surface-hover hover:not-disabled:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={pagination.page <= 1 || loading}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
@@ -720,7 +769,7 @@ export default function CategoriesPage() {
               </button>
               <button
                 type="button"
-                className={sharedStyles.pageBtn}
+                className="inline-flex h-[30px] min-w-[30px] items-center justify-center gap-1 rounded-[6px] border border-border-default bg-surface px-2 text-[12.5px] font-medium text-ink-secondary hover:not-disabled:bg-surface-hover hover:not-disabled:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={pagination.page >= pagination.totalPages || loading}
                 onClick={() => setPage((p) => p + 1)}
                 aria-label="Next page"
@@ -757,15 +806,15 @@ export default function CategoriesPage() {
 
       {toasts.length > 0 && (
         <div
-          className={sharedStyles.toastStack}
+          className="fixed bottom-5 right-5 z-80 flex max-w-[340px] flex-col gap-2"
           role="status"
           aria-live="polite"
         >
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className={`${sharedStyles.toast} ${
-                toast.tone === "error" ? sharedStyles.toastError : ""
+              className={`flex animate-slide-up items-center gap-[9px] rounded-[10px] px-3.5 py-[11px] text-[13px] font-medium text-white shadow-[var(--shadow-md)] ${
+                toast.tone === "error" ? "bg-danger" : "bg-dark"
               }`}
             >
               {toast.tone === "error" ? (

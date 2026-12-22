@@ -16,7 +16,6 @@ import {
   TagIcon,
   WalletIcon,
 } from "./icons";
-import styles from "../app/accounts/accounts.module.css";
 
 interface WorkspaceShellProps {
   children: ReactNode;
@@ -70,17 +69,7 @@ export function WorkspaceShell({
 
   if (!ready) {
     return (
-      <main
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "10px",
-          fontSize: "13px",
-          color: "var(--text-muted)",
-        }}
-      >
+      <main className="flex min-h-screen items-center justify-center gap-2.5 text-[13px] text-ink-muted">
         <span className="spinner" />
         <span>Verifying session…</span>
       </main>
@@ -88,25 +77,29 @@ export function WorkspaceShell({
   }
 
   return (
-    <div className={styles.shell}>
+    <div className="grid min-h-screen grid-cols-1 bg-canvas md:grid-cols-[256px_minmax(0,1fr)]">
       {sidebarOpen && (
         <div
-          className={styles.sidebarBackdrop}
+          className="fixed inset-0 z-25 bg-slate-900/42 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ""}`}
+        className={`fixed bottom-0 left-0 top-0 z-30 flex h-screen w-[268px] flex-col border-r border-border-subtle bg-surface px-3.5 py-5 shadow-[var(--shadow-lg)] transition-transform duration-200 md:sticky md:top-0 md:w-auto md:translate-x-0 md:shadow-none ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
-        <div className={styles.sidebarBrand}>
-          <div className={styles.brandLeft}>
+        <div className="mb-4 flex items-center justify-between border-b border-border-subtle px-2.5 pb-[18px] pt-1">
+          <div className="flex items-center gap-2.5">
             <BrandMark size={28} />
-            <span className={styles.brandTitle}>FinLedger</span>
+            <span className="text-base font-semibold tracking-[-0.02em] text-ink-primary">
+              FinLedger
+            </span>
           </div>
           <button
             type="button"
-            className={styles.mobileCloseBtn}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border-none bg-transparent text-ink-muted md:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close navigation"
           >
@@ -114,8 +107,10 @@ export function WorkspaceShell({
           </button>
         </div>
 
-        <div className={styles.navSectionLabel}>Workspace</div>
-        <nav className={styles.navList} aria-label="Primary navigation">
+        <div className="px-2.5 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+          Workspace
+        </div>
+        <nav className="flex flex-col gap-1" aria-label="Primary navigation">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const active =
               pathname === href || pathname.startsWith(`${href}/`);
@@ -123,12 +118,14 @@ export function WorkspaceShell({
               <Link
                 key={href}
                 href={href}
-                className={`${styles.navItem} ${
-                  active ? styles.navItemActive : ""
+                className={`flex w-full items-center justify-between gap-2.5 rounded-[10px] px-[11px] py-[9px] text-left text-[13.5px] font-medium transition-colors ${
+                  active
+                    ? "bg-accent-soft text-accent"
+                    : "bg-transparent text-ink-secondary hover:bg-surface-hover hover:text-ink-primary"
                 }`}
                 onClick={() => setSidebarOpen(false)}
               >
-                <span className={styles.navItemLeft}>
+                <span className="flex items-center gap-2.5">
                   <Icon size={17} />
                   <span>{label}</span>
                 </span>
@@ -137,27 +134,29 @@ export function WorkspaceShell({
           })}
         </nav>
 
-        <div className={styles.sidebarFooter}>
+        <div className="mt-auto flex flex-col gap-2.5 border-t border-border-subtle pt-3.5">
           <div
-            className={`${styles.modeBadge} ${
-              demoMode ? styles.modeDemo : styles.modeLive
+            className={`flex items-center gap-2 rounded-[10px] border px-2.5 py-2 text-xs font-medium ${
+              demoMode
+                ? "border-warning-border bg-warning-soft text-[#92400e]"
+                : "border-success-border bg-success-soft text-[#065f46]"
             }`}
           >
-            <span className={styles.modeDot} />
+            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-current" />
             <span>
               {demoMode ? "Demo Mode (Local)" : "Connected to Gateway"}
             </span>
           </div>
 
-          <div className={styles.userCard}>
-            <div className={styles.avatar}>
+          <div className="flex items-center gap-2.5 rounded-[10px] border border-border-subtle bg-surface-subtle px-2.5 py-2">
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-dark text-xs font-semibold text-white">
               {getInitials(user?.name || user?.username)}
             </div>
-            <div className={styles.userMeta}>
-              <div className={styles.userName}>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[13px] font-semibold text-ink-primary">
                 {user?.name || user?.username || "Account Owner"}
               </div>
-              <div className={styles.userEmail}>
+              <div className="truncate text-[11.5px] text-ink-muted">
                 {user?.email || `@${user?.username || "user"}`}
               </div>
             </div>
@@ -165,7 +164,7 @@ export function WorkspaceShell({
 
           <button
             type="button"
-            className={styles.signOutBtn}
+            className="inline-flex h-9 w-full items-center justify-center gap-[7px] rounded-[10px] border border-border-default bg-surface text-[13px] font-medium text-ink-secondary transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger"
             onClick={handleSignOut}
           >
             <LogOutIcon size={15} />
@@ -174,24 +173,28 @@ export function WorkspaceShell({
         </div>
       </aside>
 
-      <div style={{ minWidth: 0 }}>
-        <header className={styles.mobileHeader}>
+      <div className="min-w-0">
+        <header className="flex items-center justify-between border-b border-border-subtle bg-surface px-4 py-3 md:hidden">
           <button
             type="button"
-            className={styles.mobileMenuBtn}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-border-subtle bg-transparent text-ink-primary"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"
           >
             <MenuIcon size={19} />
           </button>
-          <div className={styles.brandLeft}>
+          <div className="flex items-center gap-2.5">
             <BrandMark size={24} />
-            <span className={styles.brandTitle}>FinLedger</span>
+            <span className="text-base font-semibold tracking-[-0.02em] text-ink-primary">
+              FinLedger
+            </span>
           </div>
-          {mobileAction ?? <div style={{ width: 36 }} />}
+          {mobileAction ?? <div className="w-9" />}
         </header>
 
-        <main className={styles.main}>{children}</main>
+        <main className="mx-auto w-full max-w-[1320px] min-w-0 px-4 pb-10 pt-5 md:px-[34px] md:pb-12 md:pt-7">
+          {children}
+        </main>
       </div>
     </div>
   );

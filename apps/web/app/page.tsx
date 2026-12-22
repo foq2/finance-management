@@ -14,27 +14,9 @@ export default function HomePage() {
   }, [router]);
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "14px",
-        background: "var(--bg-canvas)",
-      }}
-    >
+    <main className="flex min-h-screen flex-col items-center justify-center gap-3.5 bg-canvas">
       <BrandMark size={36} />
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          fontSize: "13px",
-          color: "var(--text-muted)",
-        }}
-      >
+      <div className="flex items-center gap-2 text-[13px] text-ink-muted">
         <span className="spinner" />
         <span>Loading FinLedger…</span>
       </div>

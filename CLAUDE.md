@@ -8,7 +8,7 @@ A personal finance management system built as a pnpm + Turborepo monorepo. The b
 
 **Runtime:** Node ≥ 18, pnpm 9, TypeScript 5.9  
 **Backend:** NestJS 11, MikroORM 7 (PostgreSQL), CQRS (`@nestjs/cqrs`), Redis  
-**Frontend:** Next.js (`apps/web`)
+**Frontend:** Next.js (`apps/web`), Tailwind CSS v4 (`@tailwindcss/postcss`, design tokens in `apps/web/app/globals.css`, shared UI class helpers in `apps/web/lib/ui.ts`)
 
 ## Key Commands
 
@@ -111,6 +111,7 @@ Use `@DtoField(options)` (from `@repo/nest-common`) on DTO properties instead of
 - **Naming:** kebab-case filenames, PascalCase classes, camelCase properties. Module folders match their NestJS module name (e.g., `account/`).
 - **Entities:** defined with `defineEntity` + `p` (not class decorators). Always extend `BaseSchema`. Set the class with `Schema.setClass(ClassName)` after the class declaration.
 - **Configs:** each service registers its env via `@nestjs/config` factories in `src/config/`. All shared config keys are in `libs/nest-common/src/config/`.
+- **Frontend styling:** `apps/web` uses Tailwind CSS v4 (`@import "tailwindcss"` + `@theme inline` tokens in `apps/web/app/globals.css`, shared class constants in `apps/web/lib/ui.ts`) instead of CSS Modules. Keep new web UI components inside `apps/web/components/`.
 - **Microservice communication:** use `MicroserviceModule.registerAsync` and `MicroserviceName` enum. `MicroserviceFactory` is deprecated — do not use it.
 - **Inter-service user data:** the gateway encodes the JWT payload as base64 JSON in `x-user-data`. Access it in handlers via `@User('userId')` (the `User` decorator from `@repo/nest-common`).
 

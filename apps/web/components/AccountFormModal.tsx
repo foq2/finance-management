@@ -12,8 +12,14 @@ import {
 } from "../lib/types";
 import { ApiClientError } from "../lib/api";
 import { shortenId } from "../lib/format";
+import {
+  btnIcon,
+  btnPrimary,
+  btnSecondary,
+  formInput,
+  formTextarea,
+} from "../lib/ui";
 import { AlertCircleIcon, CloseIcon } from "./icons";
-import styles from "../app/accounts/accounts.module.css";
 
 interface AccountFormModalProps {
   open: boolean;
@@ -115,7 +121,7 @@ export function AccountFormModal({
 
   return (
     <div
-      className={styles.overlay}
+      className="fixed inset-0 z-60 flex animate-fade-in items-center justify-center bg-slate-900/48 p-5 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="account-modal-title"
@@ -123,13 +129,16 @@ export function AccountFormModal({
         if (e.target === e.currentTarget && !submitting) onClose();
       }}
     >
-      <div className={styles.modal}>
-        <div className={styles.modalHeader}>
+      <div className="max-h-[90vh] w-full max-w-[540px] animate-slide-up overflow-y-auto rounded-[18px] border border-border-subtle bg-surface shadow-[var(--shadow-lg)]">
+        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-[22px] pb-4 pt-5">
           <div>
-            <h2 id="account-modal-title" className={styles.modalTitle}>
+            <h2
+              id="account-modal-title"
+              className="text-[17px] font-semibold tracking-[-0.02em] text-ink-primary"
+            >
               {isEditing ? "Edit Account" : "Create New Account"}
             </h2>
-            <p className={styles.modalSubtitle}>
+            <p className="mt-[3px] text-[13px] text-ink-muted">
               {isEditing
                 ? "Update account details, classification, or linked category."
                 : "Add a new ledger account to your chart of accounts."}
@@ -137,7 +146,7 @@ export function AccountFormModal({
           </div>
           <button
             type="button"
-            className={styles.iconBtn}
+            className={btnIcon}
             onClick={onClose}
             disabled={submitting}
             aria-label="Close modal"
@@ -147,30 +156,32 @@ export function AccountFormModal({
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className={styles.modalBody}>
+          <div className="flex flex-col gap-4 px-[22px] py-5">
             {error && (
               <div
-                className={styles.errorBox}
-                style={{ margin: 0 }}
+                className="flex items-center justify-between gap-3 rounded-[10px] border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] text-danger"
                 role="alert"
               >
-                <div className={styles.errorBoxLeft}>
+                <div className="flex items-center gap-[9px]">
                   <AlertCircleIcon size={16} />
                   <span>{error}</span>
                 </div>
               </div>
             )}
 
-            <div className={styles.formField}>
-              <label className={styles.formLabel} htmlFor="account-name">
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-[13px] font-medium text-ink-primary"
+                htmlFor="account-name"
+              >
                 Account Name
-                <span className={styles.requiredMark}>*</span>
+                <span className="ml-0.5 text-danger">*</span>
               </label>
               <input
                 id="account-name"
                 type="text"
                 autoFocus
-                className={styles.formInput}
+                className={formInput}
                 placeholder="e.g., Primary Checking, Visa Card, Salary"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -178,13 +189,13 @@ export function AccountFormModal({
               />
             </div>
 
-            <div className={styles.formField}>
-              <span className={styles.formLabel}>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-medium text-ink-primary">
                 Account Type
-                <span className={styles.requiredMark}>*</span>
+                <span className="ml-0.5 text-danger">*</span>
               </span>
               <div
-                className={styles.typeGrid}
+                className="grid grid-cols-3 gap-2 md:grid-cols-5"
                 role="radiogroup"
                 aria-label="Account Type"
               >
@@ -197,8 +208,10 @@ export function AccountFormModal({
                       type="button"
                       role="radio"
                       aria-checked={selected}
-                      className={`${styles.typeOption} ${
-                        selected ? styles.typeOptionSelected : ""
+                      className={`flex flex-col items-center gap-1 rounded-[10px] border px-1.5 py-[9px] text-xs font-medium transition-colors ${
+                        selected
+                          ? "border-accent bg-accent-soft text-accent shadow-[0_0_0_2px_var(--accent-primary-ring)]"
+                          : "border-border-default bg-surface text-ink-secondary hover:border-border-strong hover:text-ink-primary"
                       }`}
                       onClick={() => setType(item)}
                       disabled={submitting}
@@ -208,21 +221,24 @@ export function AccountFormModal({
                   );
                 })}
               </div>
-              <p className={styles.fieldHint}>
+              <p className="text-[11.5px] leading-[1.45] text-ink-muted">
                 <strong>{selectedMeta.label}</strong> (normal{" "}
                 {selectedMeta.normalBalance} balance): {selectedMeta.hint}.
               </p>
             </div>
 
-            <div className={styles.formField}>
-              <label className={styles.formLabel} htmlFor="account-category-id">
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-[13px] font-medium text-ink-primary"
+                htmlFor="account-category-id"
+              >
                 Category
-                <span className={styles.requiredMark}>*</span>
+                <span className="ml-0.5 text-danger">*</span>
               </label>
 
               {categories.length > 0 && (
                 <select
-                  className={styles.formInput}
+                  className={formInput}
                   value={categoryById.has(categoryId) ? categoryId : ""}
                   onChange={(e) => {
                     if (e.target.value) setCategoryId(e.target.value);
@@ -247,7 +263,7 @@ export function AccountFormModal({
               <input
                 id="account-category-id"
                 type="text"
-                className={`${styles.formInput} mono`}
+                className={`${formInput} mono`}
                 placeholder="UUID of the category this account belongs to"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -255,12 +271,12 @@ export function AccountFormModal({
               />
 
               {categories.length === 0 && suggestedCategoryIds.length > 0 && (
-                <div className={styles.chipRow}>
+                <div className="mt-1 flex flex-wrap gap-1.5">
                   {suggestedCategoryIds.slice(0, 4).map((cid) => (
                     <button
                       key={cid}
                       type="button"
-                      className={`${styles.suggestionChip} mono`}
+                      className="mono rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-[3px] text-[11px] text-ink-secondary hover:border-accent hover:text-accent"
                       onClick={() => setCategoryId(cid)}
                       disabled={submitting}
                       title={`Use category ${cid}`}
@@ -272,13 +288,16 @@ export function AccountFormModal({
               )}
             </div>
 
-            <div className={styles.formField}>
-              <label className={styles.formLabel} htmlFor="account-description">
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-[13px] font-medium text-ink-primary"
+                htmlFor="account-description"
+              >
                 Description
               </label>
               <textarea
                 id="account-description"
-                className={styles.formTextarea}
+                className={formTextarea}
                 placeholder="Optional notes about how this account is used…"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -287,10 +306,10 @@ export function AccountFormModal({
             </div>
           </div>
 
-          <div className={styles.modalFooter}>
+          <div className="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-surface-subtle px-[22px] py-3.5">
             <button
               type="button"
-              className={styles.secondaryBtn}
+              className={btnSecondary}
               onClick={onClose}
               disabled={submitting}
             >
@@ -298,7 +317,7 @@ export function AccountFormModal({
             </button>
             <button
               type="submit"
-              className={styles.primaryBtn}
+              className={btnPrimary}
               disabled={submitting}
             >
               {submitting ? (

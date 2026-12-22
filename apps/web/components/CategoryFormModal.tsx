@@ -7,9 +7,8 @@ import type {
   UpdateCategoryBody,
 } from "../lib/types";
 import { ApiClientError } from "../lib/api";
+import { btnIcon, btnPrimary, btnSecondary, formInput } from "../lib/ui";
 import { AlertCircleIcon, CloseIcon } from "./icons";
-import sharedStyles from "../app/accounts/accounts.module.css";
-import catStyles from "../app/categories/categories.module.css";
 
 interface CategoryFormModalProps {
   open: boolean;
@@ -135,7 +134,7 @@ export function CategoryFormModal({
 
   return (
     <div
-      className={sharedStyles.overlay}
+      className="fixed inset-0 z-60 flex animate-fade-in items-center justify-center bg-slate-900/48 p-5 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="category-modal-title"
@@ -143,13 +142,16 @@ export function CategoryFormModal({
         if (e.target === e.currentTarget && !submitting) onClose();
       }}
     >
-      <div className={`${sharedStyles.modal} ${sharedStyles.modalSmall}`}>
-        <div className={sharedStyles.modalHeader}>
+      <div className="max-h-[90vh] w-full max-w-[430px] animate-slide-up overflow-y-auto rounded-[18px] border border-border-subtle bg-surface shadow-[var(--shadow-lg)]">
+        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-[22px] pb-4 pt-5">
           <div>
-            <h2 id="category-modal-title" className={sharedStyles.modalTitle}>
+            <h2
+              id="category-modal-title"
+              className="text-[17px] font-semibold tracking-[-0.02em] text-ink-primary"
+            >
               {isEditing ? "Edit Category" : "Create Category"}
             </h2>
-            <p className={sharedStyles.modalSubtitle}>
+            <p className="mt-[3px] text-[13px] text-ink-muted">
               {isEditing
                 ? "Rename this category or move it under another parent group."
                 : "Organize related accounts under a root group or subcategory."}
@@ -157,7 +159,7 @@ export function CategoryFormModal({
           </div>
           <button
             type="button"
-            className={sharedStyles.iconBtn}
+            className={btnIcon}
             onClick={onClose}
             disabled={submitting}
             aria-label="Close modal"
@@ -167,33 +169,32 @@ export function CategoryFormModal({
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className={sharedStyles.modalBody}>
+          <div className="flex flex-col gap-4 px-[22px] py-5">
             {error && (
               <div
-                className={sharedStyles.errorBox}
-                style={{ margin: 0 }}
+                className="flex items-center justify-between gap-3 rounded-[10px] border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] text-danger"
                 role="alert"
               >
-                <div className={sharedStyles.errorBoxLeft}>
+                <div className="flex items-center gap-[9px]">
                   <AlertCircleIcon size={16} />
                   <span>{error}</span>
                 </div>
               </div>
             )}
 
-            <div className={sharedStyles.formField}>
+            <div className="flex flex-col gap-1.5">
               <label
-                className={sharedStyles.formLabel}
+                className="text-[13px] font-medium text-ink-primary"
                 htmlFor="category-name"
               >
                 Category Name
-                <span className={sharedStyles.requiredMark}>*</span>
+                <span className="ml-0.5 text-danger">*</span>
               </label>
               <input
                 id="category-name"
                 type="text"
                 autoFocus
-                className={sharedStyles.formInput}
+                className={formInput}
                 placeholder="e.g., Cash & Banking, Investments, Utilities"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -201,16 +202,16 @@ export function CategoryFormModal({
               />
             </div>
 
-            <div className={sharedStyles.formField}>
+            <div className="flex flex-col gap-1.5">
               <label
-                className={sharedStyles.formLabel}
+                className="text-[13px] font-medium text-ink-primary"
                 htmlFor="category-parent"
               >
                 Parent Category
               </label>
               <select
                 id="category-parent"
-                className={catStyles.selectInput}
+                className={`${formInput} text-ink-primary`}
                 value={parentId}
                 onChange={(e) => setParentId(e.target.value)}
                 disabled={submitting}
@@ -222,17 +223,17 @@ export function CategoryFormModal({
                   </option>
                 ))}
               </select>
-              <p className={sharedStyles.fieldHint}>
+              <p className="text-[11.5px] leading-[1.45] text-ink-muted">
                 Leave empty to create a root category, or nest under an existing
                 parent for hierarchical grouping.
               </p>
             </div>
           </div>
 
-          <div className={sharedStyles.modalFooter}>
+          <div className="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-surface-subtle px-[22px] py-3.5">
             <button
               type="button"
-              className={sharedStyles.secondaryBtn}
+              className={btnSecondary}
               onClick={onClose}
               disabled={submitting}
             >
@@ -240,7 +241,7 @@ export function CategoryFormModal({
             </button>
             <button
               type="submit"
-              className={sharedStyles.primaryBtn}
+              className={btnPrimary}
               disabled={submitting}
             >
               {submitting ? (
