@@ -49,3 +49,4 @@ yarn-error.log*
 
 .idea
 .docker/volumes
+.agents/

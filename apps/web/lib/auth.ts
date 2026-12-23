@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import type { UserProfile } from "./types";
 
 const ACCESS_TOKEN_KEY = "finledger_access_token";
@@ -11,6 +12,10 @@ export interface AuthSession {
   isDemo: boolean;
   user: UserProfile | null;
 }
+
+const sessionListeners = new Set<() => void>();
+let cachedRawSignature: string | null = null;
+let cachedSession: AuthSession | null = null;
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
@@ -27,6 +32,13 @@ function removeKey(key: string): void {
   if (!isBrowser()) return;
   window.localStorage.removeItem(key);
   window.sessionStorage.removeItem(key);
+}
+
+function notifySessionChange(): void {
+  cachedRawSignature = null;
+  for (const listener of sessionListeners) {
+    listener();
+  }
 }
 
 export interface DecodedJwtUser {
@@ -56,16 +68,24 @@ export function decodeJwtPayload(token: string): DecodedJwtUser | null {
 export function getSession(): AuthSession | null {
   if (!isBrowser()) return null;
 
-  const isDemo = readKey(DEMO_MODE_KEY) === "true";
+  const demoRaw = readKey(DEMO_MODE_KEY);
   const accessToken = readKey(ACCESS_TOKEN_KEY);
   const refreshToken = readKey(REFRESH_TOKEN_KEY) ?? "";
+  const rawUser = readKey(USER_KEY);
 
+  const signature = `${demoRaw ?? ""}\0${accessToken ?? ""}\0${refreshToken}\0${rawUser ?? ""}`;
+  if (cachedRawSignature === signature) {
+    return cachedSession;
+  }
+
+  const isDemo = demoRaw === "true";
   if (!isDemo && !accessToken) {
+    cachedRawSignature = signature;
+    cachedSession = null;
     return null;
   }
 
   let user: UserProfile | null = null;
-  const rawUser = readKey(USER_KEY);
   if (rawUser) {
     try {
       user = JSON.parse(rawUser) as UserProfile;
@@ -86,12 +106,45 @@ export function getSession(): AuthSession | null {
     }
   }
 
-  return {
+  cachedRawSignature = signature;
+  cachedSession = {
     accessToken: accessToken ?? "demo-token",
     refreshToken,
     isDemo,
     user,
   };
+  return cachedSession;
+}
+
+function subscribeSession(callback: () => void): () => void {
+  sessionListeners.add(callback);
+  if (!isBrowser()) {
+    return () => {
+      sessionListeners.delete(callback);
+    };
+  }
+  const onStorage = () => {
+    cachedRawSignature = null;
+    callback();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    sessionListeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getServerSession(): AuthSession | null | undefined {
+  return undefined;
+}
+
+/**
+ * Reactive auth session hook backed by `useSyncExternalStore`.
+ * Returns `undefined` during SSR/hydration, `null` when signed out,
+ * or the active `AuthSession` when signed in.
+ */
+export function useSession(): AuthSession | null | undefined {
+  return useSyncExternalStore(subscribeSession, getSession, getServerSession);
 }
 
 export function saveSession(params: {
@@ -102,7 +155,10 @@ export function saveSession(params: {
 }): void {
   if (!isBrowser()) return;
 
-  clearSession();
+  removeKey(ACCESS_TOKEN_KEY);
+  removeKey(REFRESH_TOKEN_KEY);
+  removeKey(DEMO_MODE_KEY);
+  removeKey(USER_KEY);
 
   const storage =
     params.remember === false ? window.sessionStorage : window.localStorage;
@@ -125,6 +181,8 @@ export function saveSession(params: {
   if (user) {
     storage.setItem(USER_KEY, JSON.stringify(user));
   }
+
+  notifySessionChange();
 }
 
 export function updateAccessToken(accessToken: string): void {
@@ -134,6 +192,7 @@ export function updateAccessToken(accessToken: string): void {
   } else if (window.sessionStorage.getItem(REFRESH_TOKEN_KEY)) {
     window.sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
   }
+  notifySessionChange();
 }
 
 export function saveCachedUser(user: UserProfile): void {
@@ -143,6 +202,7 @@ export function saveCachedUser(user: UserProfile): void {
   } else if (window.sessionStorage.getItem(ACCESS_TOKEN_KEY)) {
     window.sessionStorage.setItem(USER_KEY, JSON.stringify(user));
   }
+  notifySessionChange();
 }
 
 export function enterDemoSession(): AuthSession {
@@ -156,10 +216,14 @@ export function enterDemoSession(): AuthSession {
   };
 
   if (isBrowser()) {
-    clearSession();
+    removeKey(ACCESS_TOKEN_KEY);
+    removeKey(REFRESH_TOKEN_KEY);
+    removeKey(DEMO_MODE_KEY);
+    removeKey(USER_KEY);
     window.localStorage.setItem(DEMO_MODE_KEY, "true");
     window.localStorage.setItem(ACCESS_TOKEN_KEY, "demo-access-token");
     window.localStorage.setItem(USER_KEY, JSON.stringify(demoUser));
+    notifySessionChange();
   }
 
   return {
@@ -179,4 +243,5 @@ export function clearSession(): void {
   removeKey(REFRESH_TOKEN_KEY);
   removeKey(DEMO_MODE_KEY);
   removeKey(USER_KEY);
+  notifySessionChange();
 }

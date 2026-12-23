@@ -14,14 +14,34 @@ export function BrandMark({ size = 28, ...props }: IconProps) {
       aria-hidden="true"
       {...props}
     >
-      <rect width="32" height="32" rx="9" fill="#0F766E" />
+      <rect width="32" height="32" rx="8" fill="#13554B" />
       <path
-        d="M9 11.5H23M9 16H18.5M9 20.5H14.5"
-        stroke="white"
-        strokeWidth="2.4"
+        d="M9 11H23M9 16H19M9 21H15"
+        stroke="#F7F6F3"
+        strokeWidth="2.2"
         strokeLinecap="round"
       />
-      <circle cx="21.5" cy="20.5" r="2.75" fill="#5EEAD4" />
+      <rect x="20" y="19" width="3.5" height="3.5" rx="1" fill="#BDDCD5" />
+    </svg>
+  );
+}
+
+export function ArrowUpRightIcon({ size = 15, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M7 17 17 7" />
+      <path d="M7 7h10v10" />
     </svg>
   );
 }

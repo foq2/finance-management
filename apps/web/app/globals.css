@@ -1,77 +1,78 @@
 @import "tailwindcss";
 
 :root {
-  /* Surfaces */
-  --bg-canvas: #f5f7f9;
+  /* Surfaces — Warm Ledger Paper & Ink */
+  --bg-canvas: #f6f5f2;
   --bg-surface: #ffffff;
-  --bg-surface-subtle: #f8fafc;
-  --bg-surface-hover: #f1f5f9;
-  --bg-dark: #0b1220;
-  --bg-dark-elevated: #131d31;
+  --bg-surface-subtle: #faf9f6;
+  --bg-surface-hover: #f1efe9;
+  --bg-dark: #141918;
+  --bg-dark-elevated: #1c2422;
 
   /* Borders */
-  --border-subtle: #e5e9f0;
-  --border-default: #d5dce6;
-  --border-strong: #94a3b8;
+  --border-subtle: #e6e3db;
+  --border-default: #d5d1c7;
+  --border-strong: #a5a093;
 
   /* Text */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --text-inverse: #f8fafc;
+  --text-primary: #151817;
+  --text-secondary: #484f4c;
+  --text-muted: #6c736f;
+  --text-inverse: #f7f6f3;
 
-  /* Brand Accent */
-  --accent-primary: #0f766e;
-  --accent-primary-hover: #115e59;
-  --accent-primary-soft: #f0fdfa;
-  --accent-primary-ring: rgba(15, 118, 110, 0.18);
+  /* Brand Accent — Deep Ledger Pine */
+  --accent-primary: #13554b;
+  --accent-primary-hover: #0e423a;
+  --accent-primary-soft: #ecf5f3;
+  --accent-primary-border: #bddcd5;
+  --accent-primary-ring: rgba(19, 85, 75, 0.16);
 
   /* Semantic Status */
-  --danger: #dc2626;
-  --danger-hover: #b91c1c;
-  --danger-soft: #fef2f2;
-  --danger-border: #fecaca;
+  --danger: #b42318;
+  --danger-hover: #912018;
+  --danger-soft: #fef3f2;
+  --danger-border: #f7c9c5;
 
-  --success: #059669;
-  --success-soft: #ecfdf5;
-  --success-border: #a7f3d0;
+  --success: #15614b;
+  --success-soft: #eef8f4;
+  --success-border: #bfe4d5;
 
-  --warning: #d97706;
-  --warning-soft: #fffbeb;
-  --warning-border: #fde68a;
+  --warning: #9a5508;
+  --warning-soft: #fef8ec;
+  --warning-border: #f2d8a3;
 
-  /* Account Type Tokens */
-  --type-asset-fg: #047857;
-  --type-asset-bg: #ecfdf5;
-  --type-asset-border: #a7f3d0;
+  /* Account Type Tokens (Material, no preset purple/neon) */
+  --type-asset-fg: #15614b;
+  --type-asset-bg: #eef8f4;
+  --type-asset-border: #bfe4d5;
 
-  --type-liability-fg: #be123c;
-  --type-liability-bg: #fff1f2;
-  --type-liability-border: #fecdd3;
+  --type-liability-fg: #b42318;
+  --type-liability-bg: #fef3f2;
+  --type-liability-border: #f7c9c5;
 
-  --type-equity-fg: #4338ca;
-  --type-equity-bg: #eef2ff;
-  --type-equity-border: #c7d2fe;
+  --type-equity-fg: #284b6e;
+  --type-equity-bg: #eef4fa;
+  --type-equity-border: #c2d7ec;
 
-  --type-income-fg: #0f766e;
-  --type-income-bg: #f0fdfa;
-  --type-income-border: #99f6e4;
+  --type-income-fg: #13554b;
+  --type-income-bg: #ecf5f3;
+  --type-income-border: #bddcd5;
 
-  --type-expense-fg: #b45309;
-  --type-expense-bg: #fffbeb;
-  --type-expense-border: #fde68a;
+  --type-expense-fg: #9a5508;
+  --type-expense-bg: #fef8ec;
+  --type-expense-border: #f2d8a3;
 
   /* Radii & Shadows */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.18), 0 8px 16px -6px rgba(15, 23, 42, 0.08);
+  --shadow-xs: 0 1px 2px rgba(21, 24, 23, 0.04);
+  --shadow-sm: 0 1px 3px rgba(21, 24, 23, 0.06), 0 1px 2px rgba(21, 24, 23, 0.03);
+  --shadow-md: 0 8px 22px -6px rgba(21, 24, 23, 0.09), 0 2px 6px -1px rgba(21, 24, 23, 0.04);
+  --shadow-lg: 0 22px 44px -14px rgba(21, 24, 23, 0.18), 0 8px 16px -6px rgba(21, 24, 23, 0.08);
 }
 
 @theme inline {
@@ -97,6 +98,7 @@
   --color-accent: var(--accent-primary);
   --color-accent-hover: var(--accent-primary-hover);
   --color-accent-soft: var(--accent-primary-soft);
+  --color-accent-border: var(--accent-primary-border);
 
   --color-danger: var(--danger);
   --color-danger-hover: var(--danger-hover);
@@ -111,9 +113,9 @@
   --color-warning-soft: var(--warning-soft);
   --color-warning-border: var(--warning-border);
 
-  --animate-fade-in: fadeIn 0.2s ease;
-  --animate-slide-up: slideUp 0.2s ease;
-  --animate-slide-in-right: slideInRight 0.22s ease;
+  --animate-fade-in: fadeIn 0.18s ease-out;
+  --animate-slide-up: slideUp 0.18s ease-out;
+  --animate-slide-in-right: slideInRight 0.2s ease-out;
 }
 
 @layer base {
@@ -122,7 +124,13 @@
     height: 100%;
     max-width: 100vw;
     overflow-x: hidden;
-    font-family: var(--font-sans);
+    font-family:
+      var(--font-geist-sans),
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
     color: var(--text-primary);
     background-color: var(--bg-canvas);
     -webkit-font-smoothing: antialiased;
@@ -132,10 +140,24 @@
   button {
     cursor: pointer;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
 }
 
 .mono {
-  font-family: var(--font-mono);
+  font-family:
+    var(--font-geist-mono),
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -162,7 +184,7 @@
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(8px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -173,7 +195,7 @@
 @keyframes slideInRight {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(20px);
   }
   to {
     opacity: 1;
@@ -201,8 +223,24 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #eef2f6 25%, #e2e8f0 50%, #eef2f6 75%);
+  background: linear-gradient(90deg, #edeae2 25%, #e3dfd5 50%, #edeae2 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
   border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .skeleton {
+    animation: none;
+    background: #e9e6de;
+  }
 }

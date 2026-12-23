@@ -770,6 +770,62 @@ function assertDemoBalanced(entries: CreateTransactionBody["entries"]): void {
   }
 }
 
+function applyEntriesToDemoBalances(
+  entries: Array<{ accountId: string; type: "debit" | "credit"; amount: number | string }>,
+  direction: 1 | -1,
+): void {
+  const accounts = loadAccounts();
+  const accountsById = new Map(accounts.map((a) => [a.id, a]));
+  const balances = loadBalances();
+
+  for (const entry of entries) {
+    const account = accountsById.get(entry.accountId);
+    if (!account) continue;
+
+    const current = balances[entry.accountId] ?? {
+      accountId: entry.accountId,
+      type: account.type,
+      totalDebit: "0.0000",
+      totalCredit: "0.0000",
+      balance: "0.0000",
+    };
+
+    const amount = Number(entry.amount) || 0;
+    let totalDebit = Number(current.totalDebit) || 0;
+    let totalCredit = Number(current.totalCredit) || 0;
+
+    if (entry.type === "debit") {
+      totalDebit = Math.max(0, totalDebit + direction * amount);
+    } else {
+      totalCredit = Math.max(0, totalCredit + direction * amount);
+    }
+
+    const isDebitNormal =
+      account.type === "asset" || account.type === "expense";
+    const balance = isDebitNormal
+      ? totalDebit - totalCredit
+      : totalCredit - totalDebit;
+
+    balances[entry.accountId] = {
+      accountId: entry.accountId,
+      type: account.type,
+      totalDebit: totalDebit.toFixed(4),
+      totalCredit: totalCredit.toFixed(4),
+      balance: balance.toFixed(4),
+    };
+  }
+
+  saveBalances(balances);
+}
+
+export function resetDemoData(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(DEMO_ACCOUNTS_KEY);
+  window.localStorage.removeItem(DEMO_BALANCES_KEY);
+  window.localStorage.removeItem(DEMO_CATEGORIES_KEY);
+  window.localStorage.removeItem(DEMO_TRANSACTIONS_KEY);
+}
+
 export const demoTransactionStore = {
   list(query: ListTransactionQuery = {}): PaginatedResponse<Transaction> {
     const page = query.page ?? 1;
@@ -830,6 +886,7 @@ export const demoTransactionStore = {
     };
     const items = loadTransactions();
     saveTransactions([created, ...items]);
+    applyEntriesToDemoBalances(created.entries, 1);
     return { id };
   },
 
@@ -869,6 +926,11 @@ export const demoTransactionStore = {
       updatedAt: new Date().toISOString(),
     };
 
+    if (body.entries) {
+      applyEntriesToDemoBalances(current.entries, -1);
+      applyEntriesToDemoBalances(updated.entries, 1);
+    }
+
     items[idx] = updated;
     saveTransactions(items);
     return updated;
@@ -876,6 +938,10 @@ export const demoTransactionStore = {
 
   remove(id: string): { success: boolean } {
     const items = loadTransactions();
+    const target = items.find((tx) => tx.id === id);
+    if (target) {
+      applyEntriesToDemoBalances(target.entries, -1);
+    }
     saveTransactions(items.filter((tx) => tx.id !== id));
     return { success: true };
   },

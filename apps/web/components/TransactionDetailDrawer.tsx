@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect } from "react";
 import {
   ACCOUNT_TYPE_META,
   type Account,
   type TransactionDetail,
 } from "../lib/types";
-import { formatDate, formatDateTime, formatMoney, shortenId } from "../lib/format";
+import {
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  shortenId,
+} from "../lib/format";
 import {
   ACCOUNT_TYPE_BADGE,
   btnDanger,
   btnIcon,
   btnSecondary,
+  tableHeadRow,
 } from "../lib/ui";
+import { DialogShell } from "./DialogShell";
 import {
+  AlertCircleIcon,
   CheckIcon,
   CloseIcon,
   CopyIcon,
@@ -29,6 +36,7 @@ interface TransactionDetailDrawerProps {
   onEdit: (tx: TransactionDetail) => void;
   onDelete: (tx: TransactionDetail) => void;
   onCopy: (text: string, label: string) => void;
+  onFilterByAccount?: (accountId: string) => void;
 }
 
 export function TransactionDetailDrawer({
@@ -39,16 +47,8 @@ export function TransactionDetailDrawer({
   onEdit,
   onDelete,
   onCopy,
+  onFilterByAccount,
 }: TransactionDetailDrawerProps) {
-  useEffect(() => {
-    if (!transaction) return;
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [transaction, onClose]);
-
   if (!transaction) return null;
 
   let totalDebit = 0;
@@ -59,219 +59,247 @@ export function TransactionDetailDrawer({
     else totalCredit += val;
   }
 
-  return (
-    <div
-      className="fixed inset-0 z-55 flex animate-fade-in justify-end bg-slate-900/42 backdrop-blur-[2px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="tx-drawer-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <aside className="flex h-full w-full max-w-[520px] animate-slide-in-right flex-col border-l border-border-subtle bg-surface shadow-[var(--shadow-lg)]">
-        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-[22px] pb-4 pt-5">
-          <div>
-            <h2
-              id="tx-drawer-title"
-              className="text-[17px] font-semibold tracking-[-0.02em] text-ink-primary"
-            >
-              {transaction.description}
-            </h2>
-            <p className="mt-[3px] text-[13px] text-ink-muted">
-              Posted on {formatDate(transaction.date)}
-              {transaction.reference ? ` · Ref ${transaction.reference}` : ""}
-            </p>
-          </div>
-          <button
-            type="button"
-            className={btnIcon}
-            onClick={onClose}
-            aria-label="Close drawer"
-          >
-            <CloseIcon size={18} />
-          </button>
-        </div>
+  const isBalanced =
+    transaction.entries.length >= 2 &&
+    Math.abs(totalDebit - totalCredit) <= 1e-6;
 
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-[22px] py-5">
-          <section className="rounded-[14px] bg-dark p-5 text-white">
-            <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-xs uppercase tracking-[0.05em] text-slate-400">
-                Journal Total
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-teal-300/24 bg-teal-500/16 px-2 py-0.5 text-[11px] font-medium text-teal-200">
-                <CheckIcon size={11} />
+  return (
+    <DialogShell
+      open={Boolean(transaction)}
+      onClose={onClose}
+      labelledBy="tx-drawer-title"
+      variant="drawer"
+      maxWidthClass="max-w-[520px]"
+    >
+      <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-[22px] pb-4 pt-5">
+        <div className="min-w-0">
+          <h2
+            id="tx-drawer-title"
+            className="text-[17px] font-semibold tracking-[-0.02em] text-ink-primary"
+          >
+            {transaction.description}
+          </h2>
+          <p className="mt-1 text-[13px] text-ink-muted">
+            Posted on {formatDate(transaction.date)}
+            {transaction.reference ? ` · Ref ${transaction.reference}` : ""}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={btnIcon}
+          onClick={onClose}
+          aria-label="Close inspector"
+        >
+          <CloseIcon size={18} />
+        </button>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-[22px] py-5">
+        <section className="rounded-[14px] border border-border-subtle bg-surface-subtle p-5">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-[12.5px] font-medium text-ink-muted">
+              Journal total
+            </span>
+            {loading && transaction.entries.length === 0 ? (
+              <span className="text-[12px] text-ink-muted">Loading…</span>
+            ) : isBalanced ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-success-border bg-success-soft px-2.5 py-0.5 text-[11.5px] font-medium text-success">
+                <CheckIcon size={12} />
                 Balanced ({transaction.entries.length} lines)
               </span>
-            </div>
-            <div className="mono mb-4 text-[30px] font-semibold tracking-[-0.03em]">
-              {formatMoney(totalDebit)}
-            </div>
-            <div className="grid grid-cols-2 gap-3 border-t border-slate-400/18 pt-3.5">
-              <div>
-                <div className="mb-1 text-[11px] text-slate-400">
-                  Total Debits
-                </div>
-                <div className="mono text-[15px] font-semibold text-slate-50">
-                  {formatMoney(totalDebit)}
-                </div>
-              </div>
-              <div>
-                <div className="mb-1 text-[11px] text-slate-400">
-                  Total Credits
-                </div>
-                <div className="mono text-[15px] font-semibold text-slate-50">
-                  {formatMoney(totalCredit)}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section>
-            <div className="mb-2.5 text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-              Double-Entry Ledger Lines
-            </div>
-            {loading ? (
-              <div className="skeleton h-[110px] w-full" />
             ) : (
-              <div className="overflow-hidden rounded-[10px] border border-border-subtle">
-                <table className="w-full border-collapse text-[12.5px]">
-                  <thead>
-                    <tr className="border-b border-border-subtle bg-surface-subtle text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                      <th className="px-3 py-[9px]">Account</th>
-                      <th className="whitespace-nowrap px-3 py-[9px] text-right">
-                        Debit
-                      </th>
-                      <th className="whitespace-nowrap px-3 py-[9px] text-right">
-                        Credit
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-subtle">
-                    {transaction.entries.map((entry) => {
-                      const acc = accountsById.get(entry.accountId);
-                      return (
-                        <tr key={entry.id}>
-                          <td className="px-3 py-2.5 align-top">
+              <span className="inline-flex items-center gap-1 rounded-full border border-danger-border bg-danger-soft px-2.5 py-0.5 text-[11.5px] font-medium text-danger">
+                <AlertCircleIcon size={12} />
+                Unbalanced
+              </span>
+            )}
+          </div>
+
+          <div className="tabular mb-4 text-[30px] font-semibold tracking-[-0.03em] text-ink-primary">
+            {formatMoney(totalDebit)}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 border-t border-border-subtle pt-3.5">
+            <div>
+              <div className="mb-0.5 text-[12px] text-ink-muted">
+                Total debits
+              </div>
+              <div className="tabular text-[15px] font-semibold text-[var(--type-asset-fg)]">
+                {formatMoney(totalDebit)}
+              </div>
+            </div>
+            <div>
+              <div className="mb-0.5 text-[12px] text-ink-muted">
+                Total credits
+              </div>
+              <div className="tabular text-[15px] font-semibold text-[var(--type-liability-fg)]">
+                {formatMoney(totalCredit)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div className="mb-2.5 text-[12.5px] font-medium text-ink-secondary">
+            Double-entry ledger lines
+          </div>
+          {loading && transaction.entries.length === 0 ? (
+            <div className="skeleton h-[110px] w-full" />
+          ) : (
+            <div className="overflow-hidden rounded-[12px] border border-border-subtle">
+              <table className="w-full border-collapse text-[13px]">
+                <thead>
+                  <tr className={tableHeadRow}>
+                    <th className="px-3.5 py-2.5 text-left">Account</th>
+                    <th className="whitespace-nowrap px-3.5 py-2.5 text-right">
+                      Debit
+                    </th>
+                    <th className="whitespace-nowrap px-3.5 py-2.5 text-right">
+                      Credit
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle">
+                  {transaction.entries.map((entry) => {
+                    const acc = accountsById.get(entry.accountId);
+                    return (
+                      <tr key={entry.id}>
+                        <td className="px-3.5 py-2.5 align-top">
+                          {onFilterByAccount && acc ? (
+                            <button
+                              type="button"
+                              className="text-left font-semibold text-ink-primary hover:text-accent hover:underline"
+                              onClick={() => {
+                                onFilterByAccount(acc.id);
+                                onClose();
+                              }}
+                              title={`Filter journal by ${acc.name}`}
+                            >
+                              {acc.name}
+                            </button>
+                          ) : (
                             <div className="font-semibold text-ink-primary">
                               {acc ? acc.name : shortenId(entry.accountId)}
                             </div>
-                            {acc && (
+                          )}
+                          {acc && (
+                            <div className="mt-1">
                               <span
-                                className={`mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-[7px] py-[1px] text-[10.5px] font-medium ${ACCOUNT_TYPE_BADGE[acc.type]}`}
+                                className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${ACCOUNT_TYPE_BADGE[acc.type]}`}
                               >
                                 {ACCOUNT_TYPE_META[acc.type].label}
                               </span>
-                            )}
-                            {entry.description && (
-                              <div className="mt-0.5 text-[11.5px] text-ink-muted">
-                                {entry.description}
-                              </div>
-                            )}
-                          </td>
-                          <td className="mono whitespace-nowrap px-3 py-2.5 text-right align-top">
-                            {entry.type === "debit"
-                              ? formatMoney(entry.amount)
-                              : "—"}
-                          </td>
-                          <td className="mono whitespace-nowrap px-3 py-2.5 text-right align-top">
-                            {entry.type === "credit"
-                              ? formatMoney(entry.amount)
-                              : "—"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                  <tfoot>
-                    <tr className="border-t border-border-subtle bg-surface-subtle font-semibold">
-                      <td className="px-3 py-2.5">Totals</td>
-                      <td className="mono whitespace-nowrap px-3 py-2.5 text-right">
-                        {formatMoney(totalDebit)}
-                      </td>
-                      <td className="mono whitespace-nowrap px-3 py-2.5 text-right">
-                        {formatMoney(totalCredit)}
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            )}
-          </section>
-
-          <section className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1 border-b border-border-subtle pb-3">
-              <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-                Transaction ID
-              </span>
-              <div>
-                <button
-                  type="button"
-                  className="mono inline-flex items-center gap-[5px] rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-[3px] text-[11.5px] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
-                  onClick={() => onCopy(transaction.id, "Transaction ID")}
-                >
-                  <span>{transaction.id}</span>
-                  <CopyIcon size={12} />
-                </button>
-              </div>
+                            </div>
+                          )}
+                          {entry.description && (
+                            <div className="mt-1 text-[12px] text-ink-muted">
+                              {entry.description}
+                            </div>
+                          )}
+                        </td>
+                        <td className="tabular whitespace-nowrap px-3.5 py-2.5 text-right align-top font-medium text-ink-primary">
+                          {entry.type === "debit"
+                            ? formatMoney(entry.amount)
+                            : "—"}
+                        </td>
+                        <td className="tabular whitespace-nowrap px-3.5 py-2.5 text-right align-top font-medium text-ink-primary">
+                          {entry.type === "credit"
+                            ? formatMoney(entry.amount)
+                            : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t border-border-subtle bg-surface-subtle font-semibold text-ink-primary">
+                    <td className="px-3.5 py-2.5">Totals</td>
+                    <td className="tabular whitespace-nowrap px-3.5 py-2.5 text-right">
+                      {formatMoney(totalDebit)}
+                    </td>
+                    <td className="tabular whitespace-nowrap px-3.5 py-2.5 text-right">
+                      {formatMoney(totalCredit)}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
+          )}
+        </section>
 
-            {transaction.reference && (
-              <div className="flex flex-col gap-1 border-b border-border-subtle pb-3">
-                <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-                  Reference
-                </span>
-                <span className="mono break-words text-[13.5px] text-ink-primary">
-                  {transaction.reference}
-                </span>
-              </div>
-            )}
+        <section className="flex flex-col divide-y divide-border-subtle rounded-[12px] border border-border-subtle bg-surface">
+          <div className="flex flex-col gap-1.5 px-4 py-3">
+            <span className="text-[12px] font-medium text-ink-muted">
+              Transaction ID
+            </span>
+            <div>
+              <button
+                type="button"
+                className="mono inline-flex max-w-full items-center gap-1.5 rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-0.5 text-[11.5px] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+                onClick={() => onCopy(transaction.id, "Transaction ID")}
+              >
+                <span className="truncate">{transaction.id}</span>
+                <CopyIcon size={12} className="shrink-0" />
+              </button>
+            </div>
+          </div>
 
-            <div className="flex flex-col gap-1 border-b border-border-subtle pb-3">
-              <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
+          {transaction.reference && (
+            <div className="flex flex-col gap-1 px-4 py-3">
+              <span className="text-[12px] font-medium text-ink-muted">
+                Reference
+              </span>
+              <span className="mono break-words text-[13px] text-ink-primary">
+                {transaction.reference}
+              </span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3 px-4 py-3">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12px] font-medium text-ink-muted">
                 Created
               </span>
-              <span className="tabular break-words text-[13.5px] text-ink-primary">
+              <span className="tabular text-[13px] text-ink-primary">
                 {formatDateTime(transaction.createdAt)}
               </span>
             </div>
-
-            <div className="flex flex-col gap-1">
-              <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-                Last Updated
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12px] font-medium text-ink-muted">
+                Last updated
               </span>
-              <span className="tabular break-words text-[13.5px] text-ink-primary">
+              <span className="tabular text-[13px] text-ink-primary">
                 {formatDateTime(transaction.updatedAt)}
               </span>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
+      </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-surface-subtle px-[22px] py-3.5">
-          <button
-            type="button"
-            className={btnSecondary}
-            onClick={() => {
-              onClose();
-              onEdit(transaction);
-            }}
-          >
-            <EditIcon size={15} />
-            <span>Edit</span>
-          </button>
-          <button
-            type="button"
-            className={btnDanger}
-            onClick={() => {
-              onClose();
-              onDelete(transaction);
-            }}
-          >
-            <TrashIcon size={15} />
-            <span>Delete</span>
-          </button>
-        </div>
-      </aside>
-    </div>
+      <div className="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-surface-subtle px-[22px] py-3.5">
+        <button
+          type="button"
+          className={btnSecondary}
+          onClick={() => {
+            onClose();
+            onEdit(transaction);
+          }}
+        >
+          <EditIcon size={15} />
+          <span>Edit</span>
+        </button>
+        <button
+          type="button"
+          className={btnDanger}
+          onClick={() => {
+            onClose();
+            onDelete(transaction);
+          }}
+        >
+          <TrashIcon size={15} />
+          <span>Delete</span>
+        </button>
+      </div>
+    </DialogShell>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import Link from "next/link";
 import {
   ACCOUNT_TYPE_META,
   type Account,
@@ -13,7 +13,9 @@ import {
   btnIcon,
   btnSecondary,
 } from "../lib/ui";
+import { DialogShell } from "./DialogShell";
 import {
+  ArrowUpRightIcon,
   CloseIcon,
   CopyIcon,
   EditIcon,
@@ -23,6 +25,7 @@ import {
 
 interface AccountBalanceDrawerProps {
   account: Account | null;
+  categoryLabel?: string | null;
   balance: AccountBalance | undefined;
   loadingBalance: boolean;
   onClose: () => void;
@@ -34,6 +37,7 @@ interface AccountBalanceDrawerProps {
 
 export function AccountBalanceDrawer({
   account,
+  categoryLabel,
   balance,
   loadingBalance,
   onClose,
@@ -42,15 +46,6 @@ export function AccountBalanceDrawer({
   onDelete,
   onCopy,
 }: AccountBalanceDrawerProps) {
-  useEffect(() => {
-    if (!account) return;
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [account, onClose]);
-
   if (!account) return null;
 
   const meta = ACCOUNT_TYPE_META[account.type];
@@ -61,195 +56,217 @@ export function AccountBalanceDrawer({
   const creditPct = totalVolume > 0 ? (creditNum / totalVolume) * 100 : 50;
 
   return (
-    <div
-      className="fixed inset-0 z-55 flex animate-fade-in justify-end bg-slate-900/42 backdrop-blur-[2px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="drawer-account-name"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <DialogShell
+      open={Boolean(account)}
+      onClose={onClose}
+      labelledBy="drawer-account-name"
+      variant="drawer"
+      maxWidthClass="max-w-[450px]"
     >
-      <aside className="flex h-full w-full max-w-[440px] animate-slide-in-right flex-col border-l border-border-subtle bg-surface shadow-[var(--shadow-lg)]">
-        <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-[22px] pb-4 pt-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2
-                id="drawer-account-name"
-                className="text-[17px] font-semibold tracking-[-0.02em] text-ink-primary"
-              >
-                {account.name}
-              </h2>
-              <span
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-[9px] py-[3px] text-xs font-medium ${ACCOUNT_TYPE_BADGE[account.type]}`}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                {meta.label}
-              </span>
-            </div>
-            <p className="mt-[3px] text-[13px] text-ink-muted">
-              Double-entry balance &amp; ledger details
-            </p>
+      <div className="flex items-start justify-between gap-3 border-b border-border-subtle px-[22px] pb-4 pt-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2
+              id="drawer-account-name"
+              className="truncate text-[17px] font-semibold tracking-[-0.02em] text-ink-primary"
+            >
+              {account.name}
+            </h2>
+            <span
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${ACCOUNT_TYPE_BADGE[account.type]}`}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              {meta.label}
+            </span>
           </div>
-          <button
-            type="button"
-            className={btnIcon}
-            onClick={onClose}
-            aria-label="Close drawer"
-          >
-            <CloseIcon size={18} />
-          </button>
+          <p className="mt-1 text-[13px] text-ink-muted">
+            Normal {meta.normalBalance} balance · Ledger inspector
+          </p>
         </div>
+        <button
+          type="button"
+          className={btnIcon}
+          onClick={onClose}
+          aria-label="Close inspector"
+        >
+          <CloseIcon size={18} />
+        </button>
+      </div>
 
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-[22px] py-5">
-          <section className="rounded-[14px] bg-dark p-5 text-white">
-            <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-xs uppercase tracking-[0.05em] text-slate-400">
-                Current Balance
-              </span>
-              <span className="rounded-full border border-teal-300/24 bg-teal-500/16 px-2 py-0.5 text-[11px] font-medium text-teal-200">
-                Normal {meta.normalBalance}
-              </span>
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-[22px] py-5">
+        <section className="rounded-[14px] border border-border-subtle bg-surface-subtle p-5">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-[12.5px] font-medium text-ink-muted">
+              Current balance
+            </span>
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary disabled:opacity-50"
+              onClick={() => onRefreshBalance(account.id)}
+              disabled={loadingBalance}
+            >
+              <RefreshIcon size={13} />
+              <span>{loadingBalance ? "Updating…" : "Refresh"}</span>
+            </button>
+          </div>
+
+          {loadingBalance && !balance ? (
+            <div className="skeleton mb-4 h-9 w-[60%]" />
+          ) : (
+            <div className="tabular mb-4 text-[30px] font-semibold tracking-[-0.03em] text-ink-primary">
+              {formatMoney(balance?.balance ?? "0")}
             </div>
+          )}
 
-            {loadingBalance && !balance ? (
-              <div className="skeleton mb-4 h-9 w-[62%] opacity-20" />
-            ) : (
-              <div className="mono mb-4 text-[30px] font-semibold tracking-[-0.03em]">
-                {formatMoney(balance?.balance ?? "0")}
+          <div className="grid grid-cols-2 gap-3 border-t border-border-subtle pt-3.5">
+            <div>
+              <div className="mb-0.5 text-[12px] text-ink-muted">
+                Total debit
               </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-3 border-t border-slate-400/18 pt-3.5">
-              <div>
-                <div className="mb-1 text-[11px] text-slate-400">
-                  Total Debit
-                </div>
-                <div className="mono text-[15px] font-semibold text-slate-50">
-                  {formatMoney(balance?.totalDebit ?? "0")}
-                </div>
-              </div>
-              <div>
-                <div className="mb-1 text-[11px] text-slate-400">
-                  Total Credit
-                </div>
-                <div className="mono text-[15px] font-semibold text-slate-50">
-                  {formatMoney(balance?.totalCredit ?? "0")}
-                </div>
+              <div className="tabular text-[15px] font-semibold text-[var(--type-asset-fg)]">
+                {formatMoney(balance?.totalDebit ?? "0")}
               </div>
             </div>
+            <div>
+              <div className="mb-0.5 text-[12px] text-ink-muted">
+                Total credit
+              </div>
+              <div className="tabular text-[15px] font-semibold text-[var(--type-liability-fg)]">
+                {formatMoney(balance?.totalCredit ?? "0")}
+              </div>
+            </div>
+          </div>
 
+          <div className="mt-3.5">
             <div
-              className="mt-3.5 flex h-1.5 overflow-hidden rounded-full bg-slate-400/20"
+              className="flex h-2 overflow-hidden rounded-full bg-border-subtle"
               title={`Debit ${debitPct.toFixed(0)}% / Credit ${creditPct.toFixed(0)}%`}
             >
               <div
-                className="bg-emerald-400"
+                className="bg-[var(--type-asset-fg)]"
                 style={{ width: `${debitPct}%` }}
               />
               <div
-                className="bg-rose-400"
+                className="bg-[var(--type-liability-fg)]"
                 style={{ width: `${creditPct}%` }}
               />
             </div>
-          </section>
-
-          <section className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1 border-b border-border-subtle pb-3">
-              <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-                Description
+            <div className="mt-1.5 flex items-center justify-between text-[11.5px] text-ink-muted tabular">
+              <span>
+                Debit {totalVolume > 0 ? `${debitPct.toFixed(0)}%` : "0%"}
               </span>
-              <span className="break-words text-[13.5px] text-ink-primary">
-                {account.description || "No description provided."}
+              <span>
+                Credit {totalVolume > 0 ? `${creditPct.toFixed(0)}%` : "0%"}
               </span>
             </div>
+          </div>
+        </section>
 
-            <div className="flex flex-col gap-1 border-b border-border-subtle pb-3">
-              <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-                Account ID
+        <Link
+          href={`/transactions?accountId=${encodeURIComponent(account.id)}`}
+          className="flex items-center justify-between gap-3 rounded-[12px] border border-border-default bg-surface px-4 py-3 text-[13.5px] font-medium text-ink-primary transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent"
+          onClick={onClose}
+        >
+          <span>View journal transactions for this account</span>
+          <ArrowUpRightIcon size={16} />
+        </Link>
+
+        <section className="flex flex-col divide-y divide-border-subtle rounded-[12px] border border-border-subtle bg-surface">
+          <div className="flex flex-col gap-1 px-4 py-3">
+            <span className="text-[12px] font-medium text-ink-muted">
+              Description
+            </span>
+            <span className="break-words text-[13.5px] leading-relaxed text-ink-primary">
+              {account.description || "No description provided."}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1.5 px-4 py-3">
+            <span className="text-[12px] font-medium text-ink-muted">
+              Category
+            </span>
+            {categoryLabel ? (
+              <span className="text-[13.5px] font-medium text-ink-primary">
+                {categoryLabel}
               </span>
+            ) : null}
+            {account.categoryId ? (
               <div>
                 <button
                   type="button"
-                  className="mono inline-flex items-center gap-[5px] rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-[3px] text-[11.5px] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
-                  onClick={() => onCopy(account.id, "Account ID")}
-                >
-                  <span>{account.id}</span>
-                  <CopyIcon size={12} />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1 border-b border-border-subtle pb-3">
-              <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-                Category ID
-              </span>
-              <div>
-                <button
-                  type="button"
-                  className="mono inline-flex items-center gap-[5px] rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-[3px] text-[11.5px] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+                  className="mono inline-flex max-w-full items-center gap-1.5 rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-0.5 text-[11.5px] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
                   onClick={() => onCopy(account.categoryId, "Category ID")}
                 >
-                  <span>{account.categoryId || "—"}</span>
-                  {account.categoryId && <CopyIcon size={12} />}
+                  <span className="truncate">{account.categoryId}</span>
+                  <CopyIcon size={12} className="shrink-0" />
                 </button>
               </div>
-            </div>
+            ) : (
+              <span className="text-[13px] text-ink-muted">—</span>
+            )}
+          </div>
 
-            <div className="flex flex-col gap-1 border-b border-border-subtle pb-3">
-              <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
+          <div className="flex flex-col gap-1.5 px-4 py-3">
+            <span className="text-[12px] font-medium text-ink-muted">
+              Account ID
+            </span>
+            <div>
+              <button
+                type="button"
+                className="mono inline-flex max-w-full items-center gap-1.5 rounded-[6px] border border-border-subtle bg-surface-subtle px-2 py-0.5 text-[11.5px] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+                onClick={() => onCopy(account.id, "Account ID")}
+              >
+                <span className="truncate">{account.id}</span>
+                <CopyIcon size={12} className="shrink-0" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 px-4 py-3">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12px] font-medium text-ink-muted">
                 Created
               </span>
-              <span className="tabular break-words text-[13.5px] text-ink-primary">
+              <span className="tabular text-[13px] text-ink-primary">
                 {formatDateTime(account.createdAt)}
               </span>
             </div>
-
-            <div className="flex flex-col gap-1">
-              <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-                Last Updated
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12px] font-medium text-ink-muted">
+                Last updated
               </span>
-              <span className="tabular break-words text-[13.5px] text-ink-primary">
+              <span className="tabular text-[13px] text-ink-primary">
                 {formatDateTime(account.updatedAt)}
               </span>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
+      </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-surface-subtle px-[22px] py-3.5">
-          <button
-            type="button"
-            className={btnSecondary}
-            onClick={() => onRefreshBalance(account.id)}
-            disabled={loadingBalance}
-          >
-            <RefreshIcon size={15} />
-            <span>Refresh</span>
-          </button>
-          <button
-            type="button"
-            className={btnSecondary}
-            onClick={() => {
-              onClose();
-              onEdit(account);
-            }}
-          >
-            <EditIcon size={15} />
-            <span>Edit</span>
-          </button>
-          <button
-            type="button"
-            className={btnDanger}
-            onClick={() => {
-              onClose();
-              onDelete(account);
-            }}
-          >
-            <TrashIcon size={15} />
-            <span>Delete</span>
-          </button>
-        </div>
-      </aside>
-    </div>
+      <div className="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-surface-subtle px-[22px] py-3.5">
+        <button
+          type="button"
+          className={btnSecondary}
+          onClick={() => {
+            onClose();
+            onEdit(account);
+          }}
+        >
+          <EditIcon size={15} />
+          <span>Edit</span>
+        </button>
+        <button
+          type="button"
+          className={btnDanger}
+          onClick={() => {
+            onClose();
+            onDelete(account);
+          }}
+        >
+          <TrashIcon size={15} />
+          <span>Delete</span>
+        </button>
+      </div>
+    </DialogShell>
   );
 }
