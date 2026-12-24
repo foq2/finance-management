@@ -19,6 +19,7 @@ import { CommonCqrsModule, MicroserviceModule } from '@repo/nest-core';
 import mikroOrmConfig from '../mikro-orm.config';
 import { Transport } from '@nestjs/microservices';
 import { AccountModule } from './account';
+import { CategoryModule } from './category';
 import { TransactionModule } from './transaction';
 
 @Module({
@@ -49,6 +50,7 @@ import { TransactionModule } from './transaction';
       },
     ]),
     AccountModule,
+    CategoryModule,
     TransactionModule,
   ],
   controllers: [AppController],

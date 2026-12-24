@@ -96,6 +96,12 @@ export class GatewayModule implements NestModule {
           );
           fixRequestBody(proxyReq, req);
         },
+        proxyRes: (proxyRes) => {
+          delete proxyRes.headers['access-control-allow-origin'];
+          delete proxyRes.headers['access-control-allow-credentials'];
+          delete proxyRes.headers['access-control-allow-methods'];
+          delete proxyRes.headers['access-control-allow-headers'];
+        },
         error: (err, req, res) => {
           if ('headersSent' in res && !res.headersSent) {
             throw new GatewayTimeoutException();

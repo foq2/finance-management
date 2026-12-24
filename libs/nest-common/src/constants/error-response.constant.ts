@@ -43,4 +43,9 @@ export const ERROR_RESPONSE = {
     errorCode: 'transaction_invalid_entries',
     message: 'Transaction must have at least two entries',
   },
+  CATEGORY_INVALID_PARENT: {
+    statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+    errorCode: 'category_invalid_parent',
+    message: 'Category cannot be its own parent or a descendant of itself',
+  },
 };

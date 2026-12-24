@@ -5,6 +5,7 @@ import {
   appCommonConfiguration,
   CommonLogger,
   logBootstrapInfo,
+  NodeEnv,
 } from '@repo/nest-common';
 import { appConfiguration } from './config';
 
@@ -15,12 +16,27 @@ async function bootstrap() {
     appConfiguration.KEY,
   );
 
-  const { nodeEnv } = app.get<ConfigType<typeof appCommonConfiguration>>(
-    appCommonConfiguration.KEY,
-  );
+  const { nodeEnv, frontendUrl } = app.get<
+    ConfigType<typeof appCommonConfiguration>
+  >(appCommonConfiguration.KEY);
 
   const logger = app.get(CommonLogger);
   app.useLogger(logger);
+
+  const allowedOrigins = frontendUrl
+    ? frontendUrl
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+    : false;
+
+  app.enableCors({
+    origin:
+      nodeEnv === NodeEnv.Local || nodeEnv === NodeEnv.Development
+        ? true
+        : allowedOrigins,
+    credentials: true,
+  });
 
   await app.listen(appPort);
 

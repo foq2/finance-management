@@ -123,3 +123,5 @@ Use `@DtoField(options)` (from `@repo/nest-common`) on DTO properties instead of
 - **Migrations are generated, not hand-written.** Run `migration:create` to let MikroORM diff the schema snapshot, then review the output before committing.
 - **The `softDelete` filter is on by default** on all entities extending `BaseSchema`. Use `em.getReference` or disable the filter explicitly when you need to access deleted records.
 - **All new error codes** must be added to `ERROR_RESPONSE` in `libs/nest-common` and thrown via `AppException` — never with a raw status code string.
+- **Never touch `.env` files.** Do not read, create, edit, or delete any `.env` file (use `.env.example` for reference instead).
+- **Create a PR when asked to commit and push.** Whenever the user asks to commit and push code, also open a pull request for the pushed branch.
